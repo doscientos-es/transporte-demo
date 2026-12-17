@@ -206,12 +206,11 @@
   margin-top: 12px;
 }
 .week-bars button {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 7px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: end center;
+  gap: 5px;
 }
 .week-bars span {
   display: block;
@@ -221,8 +220,11 @@
   width: min(23px, 100%);
 }
 .week-bars button:hover span,
-.week-bars button:nth-last-child(2) span {
+.week-bars span[data-net='peak'] {
   background: var(--brand);
+}
+.week-bars span[data-net='negative'] {
+  background: var(--bad);
 }
 .week-bars small {
   color: var(--subtle);

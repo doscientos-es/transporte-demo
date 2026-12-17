@@ -31,7 +31,8 @@ import {
 } from '@/core/planning'
 import { mapRoute } from '@/core/maps'
 import { RouteMap } from '@/geo'
-import { canBill, economics, invoiceBalance, invoiceNet, needsDockReview } from '@/finance/costs'
+import { canBill, invoiceBalance, invoiceNet, needsDockReview } from '@/finance/costs'
+import { entries, filterOrders, summarise } from '@/finance/analysis'
 import { Avatar, Button, Empty, PageHeader, Panel, Row, Status } from '@/ui'
 import { managesMoney } from '@/shell/access'
 import type { State } from '@/core/model'
@@ -155,16 +156,8 @@ function AdminMetrics() {
 function FinanceSummary() {
   const { state: s, go } = useApp()
   const from = addDays(s.today, -6)
-  const orders = s.orders.filter(
-    (o) =>
-      o.date >= from &&
-      o.date <= s.today &&
-      ['delivered', 'failed', 'partial', 'returned'].includes(o.status),
-  )
-  const values = orders.map((o) => economics(s, o))
-  const revenue = sum(values.map((v) => v.revenue)),
-    cost = sum(values.map((v) => v.cost)),
-    margin = revenue - cost
+  const orders = filterOrders(s, { start: from, end: s.today })
+  const { revenue, cost, margin, percent } = summarise(entries(s, orders))
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = addDays(from, i)
     return {
@@ -173,12 +166,12 @@ function FinanceSummary() {
     }
   })
   const total = sum(days.map((d) => d.net)),
-    max = Math.max(...days.map((d) => d.net), 1)
+    max = Math.max(...days.map((d) => Math.abs(d.net)), 1)
   return (
     <Panel
       title="Resultado de los últimos 7 días"
       action={
-        <button className="link" onClick={() => go('/informes?desde=' + from + '&hasta=' + s.today)}>
+        <button className="link" onClick={() => go('/informes?periodo=7')}>
           Ver informe <ArrowRight size={14} />
         </button>
       }
@@ -201,7 +194,10 @@ function FinanceSummary() {
                 title={dateLabel(d.date) + ' · ' + money(d.net)}
                 onClick={() => go('/facturacion?tab=facturas&desde=' + d.date + '&hasta=' + d.date)}
               >
-                <span style={{ height: Math.max(1.5, (d.net / max) * 100) + '%' }} />
+                <span
+                  data-net={d.net < 0 ? 'negative' : d.net === max ? 'peak' : undefined}
+                  style={{ height: (Math.abs(d.net) / max) * 100 + '%' }}
+                />
                 <small>
                   {new Date(d.date + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short' })}
                 </small>
@@ -209,11 +205,7 @@ function FinanceSummary() {
             ))}
           </div>
         </div>
-        <button
-          type="button"
-          className="week-detail"
-          onClick={() => go('/informes?desde=' + from + '&hasta=' + s.today)}
-        >
+        <button type="button" className="week-detail" onClick={() => go('/informes?periodo=7')}>
           <span>
             Servicios realizados<strong>{money(revenue)}</strong>
           </span>
@@ -221,7 +213,7 @@ function FinanceSummary() {
             Coste imputado<strong>{money(cost)}</strong>
           </span>
           <span>
-            Margen <em>{num(revenue ? (100 * margin) / revenue : 0, 1)} %</em>
+            Margen <em>{num(percent, 1)} %</em>
             <strong style={{ color: margin < 0 ? 'var(--bad)' : 'var(--good)' }}>{money(margin)}</strong>
           </span>
         </button>
@@ -236,7 +228,7 @@ export function Dashboard() {
     admin = session.role === 'admin',
     finance = managesMoney(session.role)
   const jobs = s.orders.filter(
-    (o) => o.date === day && !['cancelled', 'quoted', 'request'].includes(o.status),
+    (o) => !o.archived && o.date === day && !['cancelled', 'quoted', 'request'].includes(o.status),
   )
   const completed = jobs.filter((o) => o.status === 'delivered')
   const ratio = completed.length / (jobs.length || 1)
@@ -254,12 +246,13 @@ export function Dashboard() {
     r.stops.filter((st) => st.kind === 'pickup' && !st.outcome),
   ).length
   const dock = s.orders.filter(needsDockReview)
-  const mapRows = live.map((r) => mapRoute(s, r))
+  const mapped = new Map(routes.map((r) => [r.id, mapRoute(s, r)]))
+  const mapRows = live.map((r) => mapped.get(r.id)!)
   const selected = live.find((r) => r.id === picked)
   const stop = selected && nextStop(selected)
-  const onTime = completed.filter((o) => o.proofs.at(-1)!.at <= o.delivery[1]).length
-  const travelled = sum(routes.map((r) => r.km * mapRoute(s, r).progress)),
-    voidKm = sum(routes.map((r) => r.emptyKm * mapRoute(s, r).progress))
+  const { onTime } = summarise(entries(s, completed))
+  const travelled = sum(routes.map((r) => r.km * mapped.get(r.id)!.progress)),
+    voidKm = sum(routes.map((r) => r.emptyKm * mapped.get(r.id)!.progress))
   const totalKm = sum(routes.map((r) => r.km))
   const timeline = s.orders
     .flatMap((o) =>
@@ -321,13 +314,13 @@ export function Dashboard() {
               value={completed.length + ' / ' + jobs.length}
               detail={pendingCount + ' pendientes'}
               ratio={ratio}
-              to="/expediciones?grupo=pendientes"
+              to="/expediciones?grupo=entregadas"
             />
             <Metric
               tone="blue"
               icon={Truck}
               label="Vehículos en ruta"
-              value={live.filter((r) => r.status === 'active').length}
+              value={live.length}
               detail={free.length + ' disponibles'}
               ratio={live.length / vehicles.length}
               to="/trafico?estado=activas"
@@ -496,7 +489,7 @@ export function Dashboard() {
             <button type="button" onClick={() => go('/expediciones?grupo=entregadas')}>
               <CheckCheck />
               <span>Puntualidad</span>
-              <b>{completed.length ? num((100 * onTime) / completed.length, 1) + ' %' : '—'}</b>
+              <b>{onTime != null ? num(onTime, 1) + ' %' : '—'}</b>
             </button>
             <button type="button" onClick={() => go('/flota?estado=disponible')}>
               <Truck />
