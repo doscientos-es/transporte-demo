@@ -84,7 +84,14 @@ export class Workspace {
   private generation = 0
   private repo: Repository
   private record: RecordData
-  onError = (message: string) => {
+  listenErrors(fn: (message: string) => void) {
+    const old = this.onError
+    this.onError = fn
+    return () => {
+      this.onError = old
+    }
+  }
+  private onError = (message: string) => {
     console.error(message)
   }
   constructor(repo: Repository, record: RecordData) {

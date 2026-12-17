@@ -1,5 +1,5 @@
 @layer theme, base, components, utilities;
-@import '@fontsource-variable/inter/latin.css';
+@import '@fontsource-variable/inter/index.css';
 @import 'tailwindcss/theme' layer(theme);
 @import 'tailwindcss/preflight' layer(base);
 @import '@doscientos/ui/styles.css';
