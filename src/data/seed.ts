@@ -125,7 +125,7 @@ export function seed(today = madridDay(), scenario = 0): State {
   run(2616, 216, 16, 2, 0, 7, 757, 'published')
   // An early morning delivery leaves a truck in Zaragoza before its return to Barcelona.
   run(2604, 204, 4, 3, 0, 2, 290, 'done')
-  const dock = run(2501, 191, 17, 2, 42, 43, 338, 'done', today, 0, 125)
+  const dock = run(2501, 191, 17, 2, 49, 43, 338, 'done', today, 0, 125)
   dock.price = dock.plannedCost + 2200
   dock.waitCause =
     'Acceso al muelle 8 demorado por el turno anterior. Recepción registra cita y entrada.'
@@ -136,9 +136,9 @@ export function seed(today = madridDay(), scenario = 0): State {
     by: dock.destination.contact,
     text: 'Muelle liberado tras 125 minutos de espera',
   })
-  run(2502, 192, 18, 1, 1, 42, 452, 'done')
+  run(2502, 192, 18, 1, 1, 43, 452, 'done')
   run(2503, 193, 20, 1, 0, 31, 410, 'done')
-  run(2504, 194, 21, 6, 3, 56, 442, 'done')
+  run(2504, 194, 21, 6, 3, 58, 442, 'done')
   run(2505, 195, 22, 3, 3, 57, 465, 'done')
   const delayed = report(s, {
     orderId: 'TR-2603',
@@ -201,7 +201,7 @@ export function seed(today = madridDay(), scenario = 0): State {
     [0, 32],
     [0, 33],
     [0, 34],
-    [1, 42],
+    [1, 44],
     [1, 43],
     [3, 7],
     [2, 5],
