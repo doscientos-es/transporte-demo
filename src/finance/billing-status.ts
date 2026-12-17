@@ -24,7 +24,7 @@ export function invoiceState(s: State, i: Invoice): keyof typeof invoiceStatuses
   if (i.status === 'paid') return 'paid'
   return i.dueDate < s.today ? 'overdue' : 'due'
 }
-export function billingLists(s: State) {
+export function billingLists(s: State, clientId?: string | null) {
   const reserved = new Set(
     s.invoices.filter((i) => !i.creditOf).flatMap((i) => i.lines.map((l) => l.orderId)),
   )
@@ -35,7 +35,7 @@ export function billingLists(s: State) {
     s.incidents.filter((i) => i.status !== 'resolved' && i.blocksBilling).map((i) => i.orderId),
   )
   for (const o of s.orders) {
-    if (o.archived || reserved.has(o.id)) continue
+    if (o.archived || reserved.has(o.id) || (clientId && o.clientId !== clientId)) continue
     if (o.status === 'partial' || (stops.has(o.id) && o.status !== 'cancelled')) {
       blocked.push(o)
       continue
@@ -52,8 +52,10 @@ export function billingLists(s: State) {
     pending,
     waits,
     blocked,
-    due: s.invoices.filter((i) => invoiceBalance(s, i) > 0),
-    expired: s.invoices.filter((i) => invoiceState(s, i) === 'overdue'),
+    due: s.invoices.filter((i) => (!clientId || clientId === i.clientId) && invoiceBalance(s, i) > 0),
+    expired: s.invoices.filter(
+      (i) => (!clientId || clientId === i.clientId) && invoiceState(s, i) === 'overdue',
+    ),
   }
 }
 export function groupedBy(orders: Order[]) {

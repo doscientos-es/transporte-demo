@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useApp } from '@/core/app'
 import { dateLabel, kindLabel, money, num, time } from '@/core/format'
+import { orderError } from '@/core/orders'
 import type { Order } from '@/core/model'
 import { Button, Confirm, Field, Notice, PageHeader, Status } from '@/ui'
 import { Records } from '@/ui/Records'
@@ -35,7 +36,15 @@ import {
 import { PaperActions, PaperView } from './documents'
 import { canSeeQuote, manager } from './library'
 import { buildPaper } from './paper'
-import { priceQuote, quoteFor, tariffs, unitsFor, withGoal } from './pricing'
+import {
+  adjustDistance,
+  estimatedHours,
+  priceQuote,
+  quoteFor,
+  tariffs,
+  unitsFor,
+  withGoal,
+} from './pricing'
 import type { Quote, Tariff } from './types'
 import './quotes.css'
 
@@ -59,6 +68,7 @@ export function QuoteList() {
   const { state: s, session, params } = useApp()
   const { go, detail, update, back } = useFinanceNav()
   const office = manager(session)
+  const clientId = params.get('cliente')
   const rows = s.orders.filter(
     (o) =>
       !o.archived &&
@@ -73,7 +83,11 @@ export function QuoteList() {
   ] as const
   const icons = [FileClock, Send, CheckCheck]
   function choose(tab: string) {
-    update({ vista: params.get('vista') === tab ? undefined : tab, pagina: undefined })
+    update({
+      vista: params.get('vista') === tab ? undefined : tab,
+      pagina: undefined,
+      estado: undefined,
+    })
   }
   const shown = sets.find(([key]) => key === params.get('vista'))?.[1] ?? rows
   const value = (o: Order) =>
@@ -82,7 +96,7 @@ export function QuoteList() {
     <div className="page fn-page">
       <PageHeader
         title={office ? 'Presupuestos' : 'Mis presupuestos'}
-        back={office ? undefined : back('/portal')}
+        back={office ? (clientId ? back('/clientes/' + clientId) : undefined) : back('/portal')}
         subtitle={
           office
             ? 'Compara tarifas y prepara una oferta a partir de cada solicitud.'
@@ -90,7 +104,10 @@ export function QuoteList() {
         }
         actions={
           office ? (
-            <Button variant="primary" onClick={() => go('/expediciones/nueva')}>
+            <Button
+              variant="primary"
+              onClick={() => go('/expediciones/nueva' + (clientId ? '?cliente=' + clientId : ''))}
+            >
               <Plus size={16} />
               Nueva solicitud
             </Button>
@@ -99,7 +116,14 @@ export function QuoteList() {
       />
       {office && (
         <Metrics
-          items={sets.map(([key, list], i) => {
+          items={sets.map(([key, group], i) => {
+            const list = group.filter(
+              (o) =>
+                (!clientId || o.clientId === clientId) &&
+                (!params.get('vehiculo') || kindLabel[o.vehicleType] === params.get('vehiculo')) &&
+                o.date >= (params.get('desde') || '') &&
+                o.date <= (params.get('hasta') || '9999-12-31'),
+            )
             const Icon = icons[i]
             return {
               title: key,
@@ -288,8 +312,7 @@ function Editor({ o }: { o: Order }) {
     calc.cost > 0 &&
     Number.isFinite(q.target)
   const insufficient = valid && calc.margin < 0
-  const placeToFix =
-    !o.origin.street || !o.destination.street || !o.goods || o.m3 <= 0 || o.kg <= 0 || o.units <= 0
+  const placeToFix = orderError({ ...o, km: q.km, emptyKm: q.emptyKm })
   const fixed = valid ? money(calc.revenue) : '—'
   const unit = tariffs[q.basis]
   const selectBasis = (basis: Tariff) => patch({ basis })
@@ -351,7 +374,7 @@ function Editor({ o }: { o: Order }) {
       )}
       {placeToFix && (
         <Notice tone="amber">
-          Faltan datos de la carga o de los centros.{' '}
+          {placeToFix}{' '}
           <button className="link" type="button" onClick={() => go('/expediciones/' + o.id)}>
             Completar solicitud
           </button>
@@ -361,7 +384,7 @@ function Editor({ o }: { o: Order }) {
         className="fn-detail"
         onSubmit={(e) => {
           e.preventDefault()
-          save(true)
+          if (canShare && !saved) save(true)
         }}
       >
         <div className="panel">
@@ -407,14 +430,14 @@ function Editor({ o }: { o: Order }) {
                 min={1}
                 max={25000}
                 value={q.km}
-                onChange={modify('km')}
+                onChange={(n) => setQuote((current) => adjustDistance(o, current, 'km', n))}
                 unit="km"
               />
               <ValueField
                 label="Retorno en vacío"
                 max={25000}
                 value={q.emptyKm}
-                onChange={modify('emptyKm')}
+                onChange={(n) => setQuote((current) => adjustDistance(o, current, 'emptyKm', n))}
                 unit="km"
               />
               {q.basis === 'stop' && (
@@ -479,7 +502,8 @@ function Editor({ o }: { o: Order }) {
                   min={0.25}
                   max={1000}
                   step={0.25}
-                  onChange={modify('hours')}
+                  onChange={(hours) => patch({ hours, manualHours: true })}
+                  hint={q.manualHours ? 'Ajuste manual' : 'Estimación según la distancia'}
                   unit="h"
                 />
                 <ValueField
@@ -511,6 +535,16 @@ function Editor({ o }: { o: Order }) {
                   euros
                   onChange={modify('fuelLiter')}
                 />
+                {q.manualHours && (
+                  <Button
+                    disabled={!Number.isFinite(q.km + q.emptyKm)}
+                    onClick={() =>
+                      patch({ manualHours: false, hours: estimatedHours(o, q.km, q.emptyKm) })
+                    }
+                  >
+                    Recalcular horas según km
+                  </Button>
+                )}
               </div>
             )}
             {valid && (
@@ -632,7 +666,13 @@ function Editor({ o }: { o: Order }) {
                       onClick={() => selectBasis(key)}
                       aria-pressed={q.basis === key}
                     >
-                      <span>{tariffs[key].label}</span>
+                      <span className="fn-stack">
+                        {tariffs[key].label}
+                        <small className="fn-unit">
+                          {Number.isFinite(q.rates[key]) ? money(q.rates[key]) : '—'} ×{' '}
+                          {num(alt.units, Number.isInteger(alt.units) ? 0 : 3)}
+                        </small>
+                      </span>
                       <strong>{Number.isFinite(alt.revenue) ? money(alt.revenue) : '—'}</strong>
                       <small className={amountTone(alt.margin)}>
                         {Number.isFinite(alt.percent) ? percent(alt.percent) : '—'}
@@ -642,8 +682,8 @@ function Editor({ o }: { o: Order }) {
                 })}
             </div>
             <p className="fn-small">
-              Elige una opción para ajustar su precio unitario. El porcentaje indica el margen sobre la
-              venta.
+              Los importes parten de la tarifa por km. Elige otra unidad y ajusta su precio para comparar
+              el margen.
             </p>
           </section>
         </div>

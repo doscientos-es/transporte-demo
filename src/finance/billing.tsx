@@ -3,7 +3,7 @@ import { ArrowRight, Banknote, CalendarClock, Clock3, FilePlus2, ReceiptText, X 
 import { dateLabel, dayDiff, money, statusLabel } from '@/core/format'
 import { useApp } from '@/core/app'
 import type { Invoice, Order } from '@/core/model'
-import { Button, Empty, IconButton, Notice, PageHeader, Status, Tabs } from '@/ui'
+import { Button, Empty, IconButton, Notice, PageHeader, Status } from '@/ui'
 import { type Column, Records } from '@/ui/Records'
 import { serviceDay } from './actions'
 import { billingLists, groupedBy, invoiceState, invoiceStatuses } from './billing-status'
@@ -12,6 +12,7 @@ import {
   clientOptions,
   customer,
   duration,
+  FinanceTabs,
   Metrics,
   MoneyCell,
   useFinanceNav,
@@ -325,11 +326,12 @@ export function Billing() {
         <InvoiceRecords tab="facturas" rows={accessible} />
       </div>
     )
-  const lists = billingLists(s)
+  const clientId = params.get('cliente')
+  const lists = billingLists(s, clientId)
   const orderId = params.get('orden')
   const filterOrder = (o: Order) => !orderId || o.id === orderId
   const linked = accessible.filter((i) => !orderId || i.lines.some((l) => l.orderId === orderId))
-  const drafts = accessible.filter((i) => i.status === 'draft')
+  const drafts = accessible.filter((i) => i.status === 'draft' && (!clientId || i.clientId === clientId))
   const selectedOrder = s.orders.find((o) => o.id === orderId)
   const autoTab: Tab =
     orderId && linked.length
@@ -382,17 +384,12 @@ export function Billing() {
   const orderRows = { pendientes: lists.pending, esperas: lists.waits, bloqueadas: lists.blocked }
   const focusPending =
     tab === 'pendientes' && orderId && selectedOrder && lists.pending.some(filterOrder)
-  const tabLabel = (k: string, count: number) => (
-    <>
-      {k}
-      <span className="fn-tab-count">{count}</span>
-    </>
-  )
   return (
     <div className="page fn-page">
       <PageHeader
         title="Facturación"
-        subtitle="Desde el justificante de entrega hasta el cobro."
+        back={clientId ? back('/clientes/' + clientId) : undefined}
+        subtitle={clientId ? customer(s, clientId) : 'Desde el justificante de entrega hasta el cobro.'}
         actions={
           focusPending ? (
             <Button variant="primary" onClick={() => setSelected([selectedOrder])}>
@@ -445,14 +442,15 @@ export function Billing() {
           },
         ]}
       />
-      <Tabs
+      <FinanceTabs
+        label="Vista de facturación"
         active={tab}
         onChange={choose}
         items={[
-          ['pendientes', tabLabel('Por facturar', lists.pending.length)],
-          ['esperas', tabLabel('Esperas', lists.waits.length)],
-          ['bloqueadas', tabLabel('Retenidas', lists.blocked.length)],
-          ['borradores', tabLabel('Borradores', drafts.length)],
+          ['pendientes', 'Por facturar', lists.pending.length],
+          ['esperas', 'Esperas', lists.waits.length],
+          ['bloqueadas', 'Retenidas', lists.blocked.length],
+          ['borradores', 'Borradores', drafts.length],
           ['facturas', 'Facturas'],
           ['cobros', 'Por cobrar'],
           ['vencidas', 'Vencidas'],

@@ -8,6 +8,7 @@ import {
   groups,
   period,
   previous,
+  rateForMargin,
   summarise,
   tariffSimulation,
   timeline,
@@ -19,6 +20,15 @@ import { documents, documentAllowed } from './library'
 import { asProfile } from '@/shell/access'
 
 describe('Resultados de explotación', () => {
+  it('los borradores iniciales están listos para emitir y las listas por cliente no incluyen saldos ajenos', () => {
+    const s = seed('2026-12-17')
+    const drafts = s.invoices.filter((i) => i.status === 'draft')
+    expect(drafts.length).toBeGreaterThan(0)
+    for (const draft of drafts) expect(issueInvoice(s, draft.id)).toMatch(/^F-2026-/)
+    const lists = billingLists(s, 'CL-02')
+    for (const list of Object.values(lists))
+      expect(list.every((row) => row.clientId === 'CL-02')).toBe(true)
+  })
   it('cuadra las series temporales y atribución al cliente aunque cambie el año', () => {
     const s = seed('2027-01-03', 5)
     const scope = period(s, new URLSearchParams('cliente=CL-02'))
@@ -36,6 +46,12 @@ describe('Resultados de explotación', () => {
     const impact = tariffSimulation(rows, price, price + 15)
     expect(impact.margin).toBeGreaterThan(t.margin)
     expect(impact.km).toBeGreaterThan(0)
+    const threshold = rateForMargin(rows, price)!
+    expect(tariffSimulation(rows, price, threshold).margin).toBeGreaterThanOrEqual(0)
+    expect(tariffSimulation(rows, price, threshold - 1).margin).toBeLessThan(0)
+    expect(tariffSimulation(rows, price, rateForMargin(rows, price, 5)!).percent).toBeGreaterThanOrEqual(
+      5,
+    )
     expect(s.clients.find((c) => c.id === scope.client)?.rateKm).toBe(price)
   })
   it('aplica una espera de muelle una vez y conserva el ticket en el coste', () => {

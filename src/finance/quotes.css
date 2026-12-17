@@ -66,6 +66,15 @@
   font-size: 12px;
   font-weight: 580;
 }
+.fn-compare button .fn-unit {
+  color: var(--subtle);
+  font-variant-numeric: tabular-nums;
+  font-weight: 450;
+  text-align: left;
+}
+.fn-compare button .fn-stack {
+  gap: 1px;
+}
 @container fn-shell (max-width:860px) {
   .fn-price-sticky {
     position: static;

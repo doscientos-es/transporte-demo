@@ -32,6 +32,7 @@ import {
   ChangeLabel,
   customer,
   duration,
+  FinanceTabs,
   filtersFor,
   Metrics,
   percent,
@@ -239,7 +240,7 @@ function ResultsTable({ rows, scope, open }: { rows: Entry[]; scope: Scope; open
   return (
     <>
       <div className="fn-wrap">
-        <Tabs
+        <FinanceTabs
           active={group}
           onChange={switchTo}
           items={(Object.keys(groupNames) as GroupType[]).map((k) => [k, groupNames[k]] as const)}
@@ -581,9 +582,7 @@ function Overview() {
               {client && <Insights rows={rows} total={t} open={open} />}
             </div>
             <div className="fn-rows">
-              {client && (
-                <RateSimulator key={client.id + '-' + client.rateKm} client={client} rows={rows} />
-              )}
+              {client && <RateSimulator key={client.id} client={client} rows={rows} />}
               <Panel title="Distribución de costes" action={<strong>{money(t.cost)}</strong>}>
                 <CostRing total={t} />
               </Panel>

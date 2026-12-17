@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight, ArrowRight, ChevronRight, FileSearch } fr
 import { useApp } from '@/core/app'
 import { dateLabel, money, num } from '@/core/format'
 import type { Order, Session, State } from '@/core/model'
-import { Button, Empty, Field, type Tone } from '@/ui'
+import { Button, Empty, Field, Tabs, type Tone } from '@/ui'
 import { isDriver } from './library'
 import './common.css'
 
@@ -28,6 +28,47 @@ export function duration(minutes: number) {
 }
 export function amountTone(value: number) {
   return value < 0 ? 'fn-red' : value > 0 ? 'fn-green' : ''
+}
+
+/** On small displays a native selector keeps every choice accessible, including the active one. */
+export function FinanceTabs<K extends string>({
+  items,
+  active,
+  onChange,
+  label,
+}: {
+  items: readonly (readonly [K, string, number?])[]
+  active: K
+  onChange: (key: K) => void
+  label: string
+}) {
+  return (
+    <div className={'fn-tabs' + (items.length > 5 ? ' fn-tabs-wide' : '')}>
+      <Tabs
+        active={active}
+        onChange={onChange}
+        label={label}
+        items={items.map(
+          ([id, text, count]) =>
+            [
+              id,
+              <>
+                {text}
+                {count !== undefined && <span className="fn-tab-count">{count}</span>}
+              </>,
+            ] as const,
+        )}
+      />
+      <select aria-label={label} value={active} onChange={(e) => onChange(e.target.value as K)}>
+        {items.map(([id, text, count]) => (
+          <option key={id} value={id}>
+            {text}
+            {count !== undefined ? ' · ' + count : ''}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
 }
 export function clientOptions(s: State) {
   return s.clients

@@ -1,4 +1,5 @@
-import { addDays, event, money } from '@/core/format'
+import { addDays, event, money, uid } from '@/core/format'
+import { orderError } from '@/core/orders'
 import type { Expense, Invoice, Order, State } from '@/core/model'
 import { billingBlock, invoiceTotal, needsDockReview } from './costs'
 import { priceQuote, validateQuote } from './pricing'
@@ -22,6 +23,8 @@ export function saveQuote(s: State, id: string, q: Quote, share = true) {
     throw new Error('Solo se puede revisar un presupuesto sin aceptar.')
   if (!share && o.status === 'quoted')
     throw new Error('Guarda y comparte la nueva versión para actualizar la oferta.')
+  const missing = orderError({ ...o, km: q.km, emptyKm: q.emptyKm })
+  if (share && missing) throw new Error(missing)
   validateQuote(o, q)
   const { cost, fuel, revenue } = priceQuote(o, q)
   if (share && revenue < cost)
@@ -52,6 +55,8 @@ export function acceptQuote(s: State, id: string) {
   const o = getOrder(s, id)
   if (o.archived || o.status !== 'quoted' || o.price <= 0)
     throw new Error('La oferta ya no está disponible.')
+  const error = orderError(o)
+  if (error) throw new Error(error)
   o.status = 'accepted'
   if (o.quote) o.quote.acceptedAt = s.today
   o.events.push(
@@ -142,7 +147,8 @@ function dueDate(s: State, clientId: string) {
 export function draftInvoice(s: State, ids: string[]) {
   const orders = checkGroup(s, ids)
   const clientId = orders[0].clientId
-  const id = nextNumber(s, 'B')
+  // A discarded draft must never be reached via the link to a different draft.
+  const id = uid('B-' + s.today.slice(0, 4))
   const invoice: Invoice = {
     id,
     clientId,

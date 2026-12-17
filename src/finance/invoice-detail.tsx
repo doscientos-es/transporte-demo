@@ -315,9 +315,9 @@ export function InvoiceDetail({ id }: { id: string }) {
         <Confirm
           title="Emitir factura"
           description={
-            'Se asignará el número definitivo a los ' +
-            rows.length +
-            ' servicios por ' +
+            'Se asignará el número definitivo a ' +
+            (rows.length === 1 ? 'un servicio' : rows.length + ' servicios') +
+            ' por ' +
             money(total) +
             '. Después podrás registrar el cobro o emitir un abono.'
           }
@@ -345,7 +345,7 @@ export function InvoiceDetail({ id }: { id: string }) {
         <Confirm
           title="Descartar borrador"
           description="Los servicios volverán a estar disponibles para facturar."
-          action="Descartar"
+          action="Descartar y liberar servicios"
           onClose={close}
           onConfirm={discard}
           danger

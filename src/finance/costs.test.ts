@@ -22,9 +22,17 @@ import {
   vat,
 } from './costs'
 import { financeFixture } from './fixture.test-utils'
-import { priceQuote, quoteFor, targetPrice, unitsFor, withGoal } from './pricing'
+import { adjustDistance, priceQuote, quoteFor, targetPrice, unitsFor, withGoal } from './pricing'
 
 describe('Tarifa y presupuesto', () => {
+  it('el retorno modifica combustible y horas salvo que el comercial haya fijado una jornada manual', () => {
+    const { state: s, order: o } = financeFixture()
+    const q = quoteFor(s, o)
+    const longer = adjustDistance(o, q, 'emptyKm', 400)
+    expect(longer.hours).toBeGreaterThan(q.hours)
+    expect(priceQuote(o, longer).fuel).toBeGreaterThan(priceQuote(o, q).fuel)
+    expect(adjustDistance(o, { ...q, manualHours: true }, 'emptyKm', 400).hours).toEqual(q.hours)
+  })
   it('calcula sobre venta y combina tonelaje, urgencia y espera con kilómetros de retorno', () => {
     const { state: s, order: o } = financeFixture()
     expect(targetPrice(80000, 20)).toBe(100000)

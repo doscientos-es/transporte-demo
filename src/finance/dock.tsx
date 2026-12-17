@@ -57,7 +57,7 @@ export function DockReview({ order: o, close }: { order: Order; close: () => voi
           <strong>−{money(cost.wait)}</strong>
         </div>
         {waits.map((stop) => (
-          <div key={stop.id} className="fn-heading fn-small">
+          <div key={stop.id} className="fn-dock-stop fn-small">
             <Warehouse size={15} />
             {stop.kind === 'pickup' ? o.origin.name : o.destination.name} · Llegada{' '}
             {time(stop.arrivedAt!)} · Muelle disponible {time(stop.readyAt!)}

@@ -123,6 +123,14 @@
 .fn-dock-time small {
   font-size: 12.5px;
 }
+.fn-dock-stop {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+}
+.fn-dock-stop svg {
+  margin-top: 1px;
+}
 @container fn-shell (max-width:850px) {
   .fn-bill-detail {
     grid-template-columns: minmax(0, 1fr);

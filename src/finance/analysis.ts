@@ -152,10 +152,29 @@ export function tariffSimulation(rows: Entry[], rate: number, next: number) {
   return {
     gain,
     margin,
+    revenue: revenue + gain,
     percent: revenue + gain > 0 ? (margin / (revenue + gain)) * 100 : 0,
     eligible: eligible.length,
     km: eligible.reduce((n, r) => n + r.order.km, 0),
   }
+}
+
+/** Minimum rate in cents for the selected mix of deliveries. Includes per-service rounding. */
+export function rateForMargin(rows: Entry[], rate: number, margin = 0) {
+  const { cost, revenue } = summarise(rows)
+  const { km } = tariffSimulation(rows, rate, rate)
+  if (km <= 0 || margin >= 100 || margin < 0) return
+  const goal = Math.ceil((cost * 100) / (100 - margin))
+  const estimate = Math.max(1, Math.ceil(rate + (goal - revenue) / km))
+  if (estimate > 5000 || !Number.isFinite(estimate)) return
+  let low = 1,
+    high = 5000
+  while (low < high) {
+    const midpoint = Math.floor((low + high) / 2)
+    if (tariffSimulation(rows, rate, midpoint).revenue >= goal) high = midpoint
+    else low = midpoint + 1
+  }
+  return tariffSimulation(rows, rate, high).revenue >= goal ? high : undefined
 }
 
 /** Between consecutive full tanks, include intermediate purchases but exclude the initial fill. */

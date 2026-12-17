@@ -32,6 +32,34 @@
 .fn-page .actions {
   max-width: 100%;
 }
+.fn-tabs {
+  min-width: 0;
+  max-width: 100%;
+}
+.fn-tabs > select:not([data-slot]) {
+  display: none;
+}
+@container fn-shell (max-width: 820px) {
+  .fn-tabs-wide > fieldset {
+    display: none;
+  }
+  .fn-tabs-wide > select:not([data-slot]) {
+    display: block;
+    width: 100%;
+  }
+}
+@container fn-shell (max-width: 485px) {
+  .fn-tabs {
+    width: 100%;
+  }
+  .fn-tabs > fieldset {
+    display: none;
+  }
+  .fn-tabs > select:not([data-slot]) {
+    display: block;
+    width: 100%;
+  }
+}
 .fn-info {
   display: grid;
   min-width: 0;

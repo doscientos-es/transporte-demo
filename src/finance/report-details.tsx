@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowRight, BadgeEuro, Calculator, ChevronRight, TrendingUp } from 'lucide-react'
 import { useApp } from '@/core/app'
 import { dateLabel, downloadCsv, money, num, statusLabel } from '@/core/format'
 import type { Client, OrderStatus } from '@/core/model'
 import { Button, Confirm, Empty, Modal, Notice, Status, type Tone } from '@/ui'
 import { Records } from '@/ui/Records'
-import { type Entry, summarise, tariffSimulation } from './analysis'
+import { type Entry, rateForMargin, summarise, tariffSimulation } from './analysis'
 import {
   amountTone,
   cargoRoute,
@@ -254,15 +254,29 @@ export function Drill({ title, rows, close }: { title: string; rows: Entry[]; cl
 
 export function RateSimulator({ client, rows }: { client: Client; rows: Entry[] }) {
   const { mutate } = useApp()
-  const [next, setNext] = useState(() => Math.round(client.rateKm * 1.12))
+  const floor = useMemo(() => rateForMargin(rows, client.rateKm), [rows, client.rateKm])
+  const [next, setNext] = useState(() =>
+    Math.min(
+      5000,
+      Math.max(
+        Math.round(client.rateKm * 1.12),
+        (floor ?? 0) > client.rateKm ? (rateForMargin(rows, client.rateKm, 5) ?? floor ?? 1) : 1,
+      ),
+    ),
+  )
   const [confirm, setConfirm] = useState(false)
+  const [saved, setSaved] = useState<number>()
   const current = summarise(rows)
   const valid = Number.isInteger(next) && next > 0 && next <= 5000
   const sim = tariffSimulation(rows, client.rateKm, valid ? next : client.rateKm)
   const gain = sim.margin - current.margin
   const change = client.rateKm ? (next / client.rateKm - 1) * 100 : 0
-  const lower = Math.max(1, Math.floor(client.rateKm * 0.85))
-  const upper = Math.max(lower + 100, Math.ceil(client.rateKm * 1.7))
+  const lower = Math.max(1, Math.min(Math.floor(client.rateKm * 0.85), valid ? next : client.rateKm))
+  const upper = Math.min(
+    5000,
+    Math.max(lower + 100, Math.ceil(client.rateKm * 1.7), valid ? next : client.rateKm),
+  )
+  const applied = saved === next && next === client.rateKm
   function save() {
     if (
       mutate((s) => {
@@ -271,8 +285,10 @@ export function RateSimulator({ client, rows }: { client: Client; rows: Entry[] 
           throw new Error('La tarifa ha cambiado. Revisa el importe antes de guardar.')
         c.rateKm = next
       }, 'Tarifa actualizada para nuevas solicitudes')
-    )
+    ) {
+      setSaved(next)
       setConfirm(false)
+    }
   }
   return (
     <section className="panel fn-rate">
@@ -314,32 +330,51 @@ export function RateSimulator({ client, rows }: { client: Client; rows: Entry[] 
             <span>{money(upper)}</span>
           </small>
         </div>
-        <div className="fn-rate-impact">
-          <span>
-            <TrendingUp size={16} />
-            Cambio en el beneficio
-          </span>
-          <strong className={amountTone(gain)}>
-            {gain > 0 ? '+' : ''}
-            {money(gain)}
-          </strong>
-          <span>
-            Margen de {current.revenue ? percent(current.percent) : '—'} a{' '}
-            {sim.eligible ? percent(sim.percent) : '—'}
-          </span>
-        </div>
-        <p className="fn-small">
-          Se aplica la diferencia por km a {num(sim.km)} km en carga de {sim.eligible} entregas con
-          ingresos. Se conservan costes, devoluciones y suplementos.
-        </p>
+        {applied ? (
+          <Notice tone="green">
+            Tarifa de {money(next)} por km aplicada a nuevas solicitudes. Se mantienen los importes
+            anteriores.
+          </Notice>
+        ) : (
+          <div className="fn-rate-impact">
+            <span>
+              <TrendingUp size={16} />
+              Cambio en el beneficio
+            </span>
+            <strong className={amountTone(gain)}>
+              {gain > 0 ? '+' : ''}
+              {money(gain)}
+            </strong>
+            <span>
+              Margen de {current.revenue ? percent(current.percent) : '—'} a{' '}
+              {sim.eligible && sim.revenue > 0 ? percent(sim.percent) : '—'}
+            </span>
+            {floor && floor > client.rateKm && (
+              <button className="fn-click" type="button" onClick={() => setNext(floor)}>
+                Cubrir costes a {money(floor)}/km
+              </button>
+            )}
+          </div>
+        )}
+        {!applied && (
+          <p className="fn-small">
+            Se aplica la diferencia por km a {num(sim.km)} km en carga de {sim.eligible} entregas con
+            ingresos. Se conservan costes, devoluciones y suplementos.
+          </p>
+        )}
         {!valid && <Notice tone="red">Elige un importe entre 0,01 € y 50 € por kilómetro.</Notice>}
+        {valid && sim.eligible > 0 && sim.revenue <= 0 && (
+          <Notice tone="red">
+            El importe simulado dejaría la venta por debajo de un mínimo positivo.
+          </Notice>
+        )}
         <Button
           variant="primary"
-          disabled={!valid || !sim.eligible || client.rateKm === next}
+          disabled={!valid || !sim.eligible || sim.revenue <= 0 || client.rateKm === next}
           onClick={() => setConfirm(true)}
         >
           <BadgeEuro size={16} />
-          Aplicar a nuevas solicitudes
+          {applied ? 'Tarifa aplicada' : 'Aplicar a nuevas solicitudes'}
         </Button>
       </div>
       {confirm && (

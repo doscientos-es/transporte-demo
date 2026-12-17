@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   BadgeEuro,
   Banknote,
@@ -23,7 +23,7 @@ import { categories, type Expense, type Route } from '@/core/model'
 import { expenseStates, type ExpenseInput, recordExpense } from '@/driver/expenses'
 import { photoCanvas, ticketImage, tickets, type Ticket } from '@/driver/media'
 import { Button, Field, Modal, Notice, PageHeader, Status } from '@/ui'
-import { Records } from '@/ui/Records'
+import { Records, type FilterDef } from '@/ui/Records'
 import { reviewExpenses } from './actions'
 import { DocLink, filtersFor, Metrics, MoneyCell, Pairs, useFinanceNav } from './common'
 import './expenses.css'
@@ -85,7 +85,10 @@ function AddExpense({ routes, close }: { routes: Route[]; close: () => void }) {
       setBusy(false)
     }
   }
-  const receipt = reading ? ticketImage(reading, value.date, vehicle?.plate ?? '') : value.receipt
+  const receipt = useMemo(
+    () => (reading ? ticketImage(reading, value.date, vehicle?.plate ?? '') : value.receipt),
+    [reading, value.date, value.receipt, vehicle?.plate],
+  )
   return (
     <Modal title="Registrar gasto" wide onClose={close}>
       <form
@@ -446,6 +449,19 @@ export function ExpensesPage() {
     .sort((a, b) => b.date.localeCompare(a.date))
   const driver = (e: Expense) => s.drivers.find((d) => d.id === e.driverId)?.name ?? e.driverId
   const plate = (e: Expense) => s.vehicles.find((v) => v.id === e.vehicleId)?.plate ?? e.vehicleId
+  const constraints: FilterDef<Expense>[] = [
+    { key: 'categoria', label: 'Categoría', value: (e) => e.category },
+    { key: 'conductor', label: 'Conductor', value: (e) => e.driverId, options: filters.conductor },
+    { key: 'vehiculo', label: 'Vehículo', value: (e) => e.vehicleId, options: filters.vehiculo },
+    { key: 'ruta', label: 'Ruta', value: (e) => e.routeId, options: filters.ruta },
+    { key: 'orden', label: 'Expedición', value: (e) => e.orderId ?? '' },
+  ]
+  const scoped = s.expenses.filter(
+    (e) =>
+      constraints.every((c) => !params.get(c.key) || params.get(c.key) === c.value(e)) &&
+      e.date >= (params.get('desde') || '') &&
+      e.date <= (params.get('hasta') || '9999-12-31'),
+  )
   const icons = {
     pending: ReceiptText,
     approved: CircleCheckBig,
@@ -495,14 +511,14 @@ export function ExpensesPage() {
       />
       <Metrics
         items={keys.map((k) => {
-          const rows = s.expenses.filter((e) => e.status === k)
+          const rows = scoped.filter((e) => e.status === k)
           const Icon = icons[k]
           return {
             title: k === 'approved' ? 'Por reembolsar' : expenseStates[k].label,
             value: money(sum(rows)),
             tone: expenseStates[k].tone,
             icon: <Icon size={16} />,
-            info: rows.length + ' registros',
+            info: rows.length === 1 ? '1 registro' : rows.length + ' registros',
             onClick: () => update({ estado: active === k ? undefined : k, pagina: undefined }),
             active: active === k,
           }
@@ -523,11 +539,7 @@ export function ExpensesPage() {
             value: (e) => e.status,
             options: keys.map((k) => ({ value: k, label: expenseStates[k].label })),
           },
-          { key: 'categoria', label: 'Categoría', value: (e) => e.category },
-          { key: 'conductor', label: 'Conductor', value: (e) => e.driverId, options: filters.conductor },
-          { key: 'vehiculo', label: 'Vehículo', value: (e) => e.vehicleId, options: filters.vehiculo },
-          { key: 'ruta', label: 'Ruta', value: (e) => e.routeId, options: filters.ruta },
-          { key: 'orden', label: 'Expedición', value: (e) => e.orderId ?? '' },
+          ...constraints,
         ]}
         search={(e) => e.description + ' ' + e.id + ' ' + (e.rejectionReason ?? '')}
         placeholder="Buscar ticket, matrícula o conductor"

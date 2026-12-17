@@ -7,6 +7,7 @@ export type Quote = {
   emptyKm: number
   stops: number
   hours: number
+  manualHours?: boolean
   waitMin: number
   hourly: number
   vehicleKm: number

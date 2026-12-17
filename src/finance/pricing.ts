@@ -10,14 +10,27 @@ export const tariffs: Record<Tariff, { label: string; unit: string }> = {
   volume: { label: 'Por volumen', unit: 'm³' },
 }
 
+/** Costing allowance only. The driver schedule is checked when the order is assigned. */
+export function estimatedHours(o: Order, km: number, emptyKm: number) {
+  const van = o.vehicleType === 'van'
+  const drive = (km + emptyKm) / (van && km < 80 ? 35 : 72)
+  const hours = drive + (van ? 0.35 : 1) + (van ? 0 : Math.max(0, Math.ceil(drive / 4.5) - 1) * 0.75)
+  return Math.ceil(hours * 4) / 4
+}
+
+export function adjustDistance(o: Order, q: Quote, key: 'km' | 'emptyKm', distance: number): Quote {
+  const updated = { ...q, [key]: distance }
+  if (!q.manualHours && Number.isFinite(updated.km + updated.emptyKm))
+    updated.hours = estimatedHours(o, updated.km, updated.emptyKm)
+  return updated
+}
+
 export function quoteFor(s: State, o: Order): Quote {
   if (o.quote) return structuredClone(o.quote)
   const client = s.clients.find((c) => c.id === o.clientId)
   const v = s.vehicles.find((v) => v.type === o.vehicleType && !v.archived)
   const driver = v && s.drivers.find((d) => d.id === v.driverId)
   const van = o.vehicleType === 'van'
-  const drive = (o.km + o.emptyKm) / (van && o.km < 80 ? 35 : 72)
-  const hours = drive + (van ? 0.35 : 1) + (van ? 0 : Math.max(0, Math.ceil(drive / 4.5) - 1) * 0.75)
   const km = client?.rateKm ?? 155
   const calculated = Math.max(van ? 2200 : 9200, Math.round(o.km * km))
   const historic = o.status !== 'request'
@@ -35,7 +48,7 @@ export function quoteFor(s: State, o: Order): Quote {
     km: o.km,
     emptyKm: o.emptyKm,
     stops: 1,
-    hours: Math.ceil(hours * 4) / 4,
+    hours: estimatedHours(o, o.km, o.emptyKm),
     waitMin: 0,
     hourly: driver?.hourly ?? 2400,
     vehicleKm: v?.costKm ?? (van ? 18 : 42),
