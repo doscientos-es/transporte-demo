@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { type Camera, type Size, intersects, type Rect } from './camera'
 import { decode } from './decode'
 import { project, type XY } from './geometry'
+import { overviewPaths } from './roads'
 import coast from './land.json'
 
 const layerNames = [
@@ -39,6 +40,7 @@ export type Atlas = {
   relief?: HTMLCanvasElement
   roads?: Layers
   metro?: Layers
+  backup?: Path2D
 }
 
 export const units = 1_000_000
@@ -123,6 +125,11 @@ function vector(name: string) {
 }
 let terrain: Promise<HTMLCanvasElement> | undefined
 let fallback: Layers | undefined
+let roadBackup: Path2D | undefined
+function backup() {
+  // El grafo ligero ya está en el paquete. Solo construimos este fondo si faltan las capas.
+  return (roadBackup ??= layers({ roads: overviewPaths() }).roads)
+}
 
 function metroName(camera: Camera, size: Size) {
   if (camera.scale < 136000) return ''
@@ -144,6 +151,7 @@ export function useAtlas(camera: Camera, size: Size): Atlas {
   const [relief, setRelief] = useState<HTMLCanvasElement>()
   const [roads, setRoads] = useState<Layers>()
   const [metro, setMetro] = useState<{ city: string; data: Layers }>()
+  const [backupRoads, setBackupRoads] = useState<Path2D>()
   const city = metroName(camera, size)
   const regional = camera.scale > 16000
   useEffect(() => {
@@ -152,7 +160,9 @@ export function useAtlas(camera: Camera, size: Size): Atlas {
       .then((value) => {
         if (active) setBase(value)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) setBackupRoads(backup())
+      })
     terrain ??= loadRelief()
     terrain
       .then((value) => {
@@ -173,7 +183,9 @@ export function useAtlas(camera: Camera, size: Size): Atlas {
       .then((data) => {
         if (active) setMetro({ city, data })
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) setBackupRoads(backup())
+      })
     return () => {
       active = false
     }
@@ -186,7 +198,9 @@ export function useAtlas(camera: Camera, size: Size): Atlas {
       .then((data) => {
         if (active) setRoads(data)
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) setBackupRoads(backup())
+      })
     return () => {
       active = false
     }
@@ -197,7 +211,8 @@ export function useAtlas(camera: Camera, size: Size): Atlas {
       relief,
       roads,
       metro: metro?.city === city ? metro.data : undefined,
+      backup: backupRoads,
     }),
-    [base, relief, roads, metro, city],
+    [base, relief, roads, metro, city, backupRoads],
   )
 }

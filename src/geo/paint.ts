@@ -323,6 +323,10 @@ export function paint(
   line(base.rivers, '#bcdaed', level > 8 ? 1.7 : 0.9)
   line(base.regions, '#96a7b266', 0.8, [2, 3])
   line(base.borders, '#97a5b1', 1.15, [4, 2])
+  if (atlas.backup && !metro && (!roads || level > 9)) {
+    line(atlas.backup, '#d4dee2', level > 9 ? 2.8 : 1.8)
+    line(atlas.backup, '#fff', level > 9 ? 1.75 : 0.9)
+  }
   if (level < 9 || !roads) {
     line(base.roads, '#c9d1d6', level > 6 ? 1.7 : 1.4)
     line(base.roads, '#fff', level > 6 ? 1.04 : 0.8)

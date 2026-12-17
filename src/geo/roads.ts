@@ -6,6 +6,7 @@ import compact from './roadbook.json?raw'
 // Cada tramo conserva sentido, distancia y tiempo, incluso en la versión ligera.
 type Edge = [from: number, to: number, metres: number, ms: number, path: string]
 const edges: Edge[] = JSON.parse(compact)
+export const overviewPaths = () => edges.map((edge) => edge[4])
 const outgoing: number[][] = []
 for (const [i, edge] of edges.entries()) {
   ;(outgoing[edge[0]] ??= []).push(i)
