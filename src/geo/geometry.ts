@@ -55,7 +55,7 @@ export function positionAt(a: Point, b: Point, progress: number): Point {
   return unproject(point.x, point.y)
 }
 
-/** Fracción de la carretera más próxima al relevo, sin insertar otra parada en la orden. */
+/** Fracción de la carretera más próxima a una posición, sin insertar otra parada. */
 export function nearestProgress(a: Point, b: Point, target: Point) {
   const line = roadPath(a, b) ?? [a, b]
   const lengths = cumulativeKm(line)
