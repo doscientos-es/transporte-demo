@@ -161,6 +161,16 @@ export type Route = {
   endedAt?: number
   recurrence?: string
   rescuePoint?: Address
+  blockedAt?: number
+  handovers?: {
+    stopId: string
+    previousVehicle: string
+    previousDriver: string
+    distance: number
+    approach: number
+    readyAt: number
+    fraction: number
+  }[]
 }
 export type Incident = {
   id: string

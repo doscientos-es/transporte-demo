@@ -2,7 +2,7 @@ import type { MapRoute, MapStop } from '@/geo/types'
 import { km } from '@/geo/geometry'
 import { place, time } from './format'
 import type { Route, State, Order } from './model'
-import { etaOf, lateBy, nextStop, requireItem, unfinished } from './planning'
+import { etaOf, lateBy, nextStop, requireItem, unfinished, legProgress } from './planning'
 
 export function mapRoute(s: State, r: Route): MapRoute {
   const count = r.stops.filter((st) => st.kind === 'dropoff').length
@@ -31,12 +31,7 @@ export function mapRoute(s: State, r: Route): MapRoute {
   const total = segments.reduce((n, x) => n + x, 0)
   let progress = r.status === 'done' ? 1 : 0
   if (index > 0 && next) {
-    const before = r.stops[index - 1].completedAt ?? r.start
-    const due = next.eta + r.delay
-    const fraction =
-      next.arrivedAt != null
-        ? 1
-        : Math.max(0, Math.min(0.985, (s.now - before) / Math.max(1, due - before)))
+    const fraction = legProgress(r, index, s.now)
     progress =
       (segments.slice(0, index).reduce((n, x) => n + x, 0) + segments[index] * fraction) / (total || 1)
   }

@@ -9,6 +9,7 @@ import {
   unfinished,
   readyDriver,
   readyVehicle,
+  updateOdometer,
 } from './planning'
 
 export const reasons = [
@@ -116,9 +117,7 @@ export function closeIfDone(s: State, r: Route) {
   if (!nextStop(r)) {
     r.status = 'done'
     r.endedAt = s.now
-    const v = requireItem(s.vehicles, r.vehicleId)
-    const shift = s.shifts.find((q) => q.driverId === r.driverId && q.date === s.today && q.end == null)
-    if (shift) v.odometer = Math.max(v.odometer, shift.odometer + Math.round(r.km))
+    updateOdometer(s, r.driverId, r.vehicleId, r.date)
   }
 }
 export function pickup(s: State, routeId: string, stopId: string, note?: string) {
@@ -221,6 +220,7 @@ export function report(s: State, input: Report) {
       odometer: vehicle.odometer,
     })
     r.status = 'blocked'
+    r.blockedAt = s.now
     for (const other of routeOrders(s, r, true)) {
       if (other.id !== o.id)
         other.events.push(event(s, 'Transporte detenido. Buscando otro vehículo.', 'Tráfico'))
@@ -312,6 +312,8 @@ export function changeVehicleStatus(
           (id) => !id || requireItem(s.vehicles, id).status === 'available',
         )
       ) {
+        if (r.blockedAt != null && r.startedAt != null) r.delay += Math.max(0, s.now - r.blockedAt)
+        r.blockedAt = undefined
         r.status = r.startedAt == null ? 'published' : 'active'
         for (const issue of s.incidents.filter(
           (i) => i.routeId === r.id && i.type === 'Avería' && i.status !== 'resolved',
@@ -327,7 +329,10 @@ export function changeVehicleStatus(
         action: 'notify',
       })
       issue.priority = 'Alta'
-      if (r.status !== 'draft') r.status = 'blocked'
+      if (r.status !== 'draft') {
+        r.status = 'blocked'
+        r.blockedAt = s.now
+      }
     }
   }
 }

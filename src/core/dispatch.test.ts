@@ -10,7 +10,8 @@ import {
   splitRoute,
   reorder,
 } from './dispatch'
-import { requireItem, routeOrders } from './planning'
+import { mapRoute } from './maps'
+import { requireItem, routeOrders, vehicleKm } from './planning'
 import { advance } from './simulator'
 it('consolida servicios cercanos sin perder órdenes al dividir una ruta', () => {
   const s = seed('2027-04-04')
@@ -28,13 +29,25 @@ it('consolida servicios cercanos sin perder órdenes al dividir una ruta', () =>
 it('reasigna sin perder la carga ante una avería', () => {
   const s = seed('2027-04-04', 3),
     r = requireItem(s.routes, 'R-201')
+  const progress = mapRoute(s, r).progress
+  const oldVehicle = requireItem(s.vehicles, r.vehicleId)
+  const initialKm = oldVehicle.odometer
+  s.now += 20
+  expect(mapRoute(s, r).progress).toBe(progress)
   const list = rescueOptions(s, r)
   expect(list.length).toBeGreaterThan(0)
   expect(list[0].at.city).toBe('Zaragoza')
   applyRescue(s, r.id, list[0].vehicle.id)
   expect(r.status).toBe('published')
   expect(r.vehicleId).not.toBe('V-01')
-  expect(r.delay).toBeGreaterThan(0)
+  expect(r.delay).toBeGreaterThanOrEqual(20 + list[0].minutes)
+  expect(mapRoute(s, r).progress).toBeCloseTo(progress)
+  expect(oldVehicle.odometer).toBeGreaterThan(initialKm)
+  expect(vehicleKm(r, oldVehicle.id) + vehicleKm(r, r.vehicleId)).toBeCloseTo(r.km)
+  s.now += list[0].minutes
+  expect(mapRoute(s, r).progress).toBeCloseTo(progress)
+  s.now += 20
+  expect(mapRoute(s, r).progress).toBeGreaterThan(progress)
   expect(requireItem(s.incidents, 'IN-104').status).toBe('resolved')
 })
 it('calcula el desvío de un retorno real y lo publica una vez', () => {

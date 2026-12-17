@@ -89,8 +89,58 @@ export function routeName(s: State, stops: Stop[]) {
     end = last.destination.city
   return start === end ? 'Reparto · ' + start : start + ' → ' + end
 }
+// Hold the vehicle at the point where it stopped until its replacement arrives.
+export function legProgress(r: Route, index: number, now: number) {
+  const next = r.stops[index]
+  if (index < 1 || !next) return 0
+  if (next.arrivedAt != null) return 1
+  const rescue = r.handovers?.findLast((h) => h.stopId === next.id)
+  const before = rescue?.readyAt ?? r.stops[index - 1].completedAt ?? r.start
+  const start = rescue?.fraction ?? 0
+  const due = next.eta + r.delay
+  const at = r.blockedAt ?? now
+  return Math.min(0.985, start + (1 - start) * Math.max(0, (at - before) / Math.max(1, due - before)))
+}
+
+export function vehicleKm(r: Route, vehicleId: string) {
+  const before = r.handovers ?? []
+  const earlier = before.reduce((n, h) => n + (h.previousVehicle === vehicleId ? h.distance : 0), 0)
+  const current = r.vehicleId === vehicleId ? r.km - before.reduce((n, h) => n + h.distance, 0) : 0
+  return Math.round(Math.max(0, earlier + current) * 10) / 10
+}
+export function updateOdometer(s: State, driverId: string, vehicleId: string, date: string) {
+  const shift = s.shifts.find(
+    (w) => w.vehicleId === vehicleId && w.driverId === driverId && w.date === date && w.end == null,
+  )
+  if (!shift) return
+  const v = requireItem(s.vehicles, vehicleId)
+  const distance = s.routes
+    .filter((t) => t.date === date)
+    .reduce((n, t) => {
+      if (
+        t.driverId === driverId &&
+        t.vehicleId === vehicleId &&
+        t.status === 'done' &&
+        t.startedAt != null &&
+        (t.endedAt ?? 0) >= shift.start
+      )
+        return n + vehicleKm(t, vehicleId)
+      return (
+        n +
+        (t.handovers ?? []).reduce(
+          (a, h) =>
+            a +
+            (h.previousDriver === driverId && h.previousVehicle === vehicleId && h.readyAt >= shift.start
+              ? h.distance
+              : 0),
+          0,
+        )
+      )
+    }, 0)
+  v.odometer = Math.max(v.odometer, shift.odometer + Math.round(distance))
+}
 export function schedule(s: State, r: Route) {
-  let prev: Address | undefined = r.rescuePoint
+  let prev: Address | undefined
   let at = r.start,
     total = 0,
     empty = 0
@@ -114,7 +164,7 @@ export function schedule(s: State, r: Route) {
   }
   const first = r.stops[0] && requireItem(s.orders, r.stops[0].orderId)
   // An agreed empty approach is part of the trip, outside the customer stops.
-  const approach = first?.emptyKm ?? 0
+  const approach = (first?.emptyKm ?? 0) + (r.handovers ?? []).reduce((n, h) => n + h.approach, 0)
   r.km = Math.round((total + approach) * 10) / 10
   r.emptyKm = Math.round((empty + approach) * 10) / 10
   r.end = Math.max(r.start + 5, at)

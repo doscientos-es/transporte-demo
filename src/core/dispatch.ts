@@ -5,6 +5,8 @@ import {
   conflicts,
   distanceMinutes,
   loadOf,
+  legProgress,
+  updateOdometer,
   newRoute,
   nextStop,
   occupied,
@@ -189,9 +191,7 @@ function closestBase(s: State, r: Route): Address {
   const previous = r.stops.findLast((st) => st.outcome === 'done')
   if (!previous) return address
   const from = place(requireItem(s.orders, previous.orderId), previous)
-  const elapsed = s.now - (previous.completedAt ?? r.start)
-  const duration = Math.max(1, next.eta + r.delay - (previous.completedAt ?? r.start))
-  const point = positionAt(from, address, Math.min(1, Math.max(0, elapsed / duration)))
+  const point = positionAt(from, address, legProgress(r, r.stops.indexOf(next), s.now))
   return s.addresses.slice().sort((a, b) => airKm(a, point) - airKm(b, point))[0]
 }
 export type Rescue = {
@@ -218,7 +218,8 @@ export function rescueOptions(s: State, r: Route) {
       continue
     const distance = km(parking(s, vehicle), at)
     const minutes = distanceMinutes(distance) + 25
-    const delay = Math.max(r.delay + minutes, s.now + minutes - nextStop(r)!.eta)
+    const idle = r.startedAt == null ? 0 : Math.max(0, s.now - (r.blockedAt ?? s.now))
+    const delay = Math.max(r.delay + minutes + idle, s.now + minutes - nextStop(r)!.eta)
     const tentative = { ...r, vehicleId: vehicle.id, rescuePoint: at, delay }
     const used = new Set(s.routes.filter((a) => overlaps(a, tentative)).map((a) => a.driverId))
     const driver = s.drivers
@@ -251,11 +252,34 @@ export function applyRescue(s: State, routeId: string, vehicleId: string) {
   const name = choice.driver.name
   const orders = routeOrders(s, route, true)
   const shift = s.shifts.find((w) => w.driverId === oldDriver && w.date === s.today && w.end == null)
-  if (shift) {
-    shift.end = s.now
-    shift.endOdometer = previous.odometer
+  const current = nextStop(route)!
+  const index = route.stops.indexOf(current)
+  const fraction = legProgress(route, index, s.now)
+  const address = (i: number) => place(requireItem(s.orders, route.stops[i].orderId), route.stops[i])
+  let driven = 0
+  for (let i = 1; i <= index; i++)
+    driven += km(address(i - 1), address(i)) * (i === index ? fraction : 1)
+  if (index > 0) driven += requireItem(s.orders, route.stops[0].orderId).emptyKm
+  for (const leg of route.handovers ?? []) driven += leg.approach - leg.distance
+  const leg = {
+    stopId: current.id,
+    previousVehicle: previous.id,
+    previousDriver: oldDriver,
+    distance: one(Math.max(0, driven)),
+    approach: choice.distance,
+    readyAt: s.now + choice.minutes,
+    fraction,
   }
   Object.assign(route, choice.plan)
+  route.blockedAt = undefined
+  route.handovers = [...(route.handovers ?? []), leg]
+  if (shift) {
+    updateOdometer(s, oldDriver, previous.id, route.date)
+    shift.end = s.now
+    shift.endOdometer = previous.odometer
+    const pause = shift.breaks.find((b) => b.end == null)
+    if (pause) pause.end = s.now
+  }
   route.status = 'published'
   route.km = one(route.km + choice.distance)
   route.emptyKm = one(route.emptyKm + choice.distance)
@@ -344,6 +368,7 @@ export function reorder(s: State, id: string, from: number, to: number) {
   if (
     first < 0 ||
     from < first ||
+    [r.stops[from], r.stops[to]].some((st) => !st || !unfinished(st) || st.arrivedAt != null) ||
     to < first ||
     Math.max(from, to) >= r.stops.length ||
     r.status === 'blocked'
