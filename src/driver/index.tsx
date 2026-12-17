@@ -33,7 +33,7 @@ const tabs = [
 ] as const
 
 type View = { route?: Route; routes: Route[]; section: Section }
-type Detail = { id: string; action?: 'contact' | 'navigate' }
+type Detail = { id: string; action?: 'contact' | 'navigate' | 'handover' }
 
 function Screen({ route, routes, section }: View) {
   const { params, state, go, session } = useApp()
@@ -45,6 +45,20 @@ function Screen({ route, routes, section }: View) {
   if (section === 'servicios') return <Shipments route={route} routes={routes} />
   if (section === 'documentos') return <Documents route={route} />
   if (section === 'gastos') return <Expenses route={route} routes={routes} />
+  const transferred = state.routes.find(
+    (r) =>
+      r.id === params.get('ruta') &&
+      r.driverId !== session.driverId &&
+      r.handovers?.some((h) => h.previousDriver === session.driverId),
+  )
+  if (transferred)
+    return (
+      <Empty
+        title={'Ruta ' + transferred.id + ' transferida'}
+        description="Tráfico ha asignado un relevo. Consulta tu jornada cerrada en Cuenta."
+        action={<Button onClick={() => go(linkTo('servicios', route), true)}>Ver mis servicios</Button>}
+      />
+    )
   const vehicle = state.vehicles.find((v) => v.id === route?.vehicleId)
   if (!route || !vehicle)
     return (

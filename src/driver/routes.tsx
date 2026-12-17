@@ -15,7 +15,7 @@ import { useApp } from '@/core/app'
 import { addDays, dateLabel, norm, num, time } from '@/core/format'
 import { mapRoute } from '@/core/maps'
 import type { Route, Stop } from '@/core/model'
-import { nextStop, routeLabels } from '@/core/planning'
+import { nextStop, routeLabels, vehicleKm } from '@/core/planning'
 import { RouteMap } from '@/geo'
 import { Button, Empty, Status, type Tone } from '@/ui'
 import { pending, routeStats, stopData } from './duty'
@@ -149,8 +149,8 @@ export function Shipments({ routes, route }: { routes: Route[]; route?: Route })
                     {r.id} · {v?.plate}
                   </small>
                   <small>
-                    {dayOf(r.date, state.today)} · {time(r.start)}–{time(r.end + r.delay)} · {num(r.km)}{' '}
-                    km
+                    {dayOf(r.date, state.today)} · {time(r.start)}–{time(r.end + r.delay)} ·{' '}
+                    {num(vehicleKm(r, r.vehicleId))} km
                   </small>
                 </span>
                 <span className="dr-row-end">
@@ -222,7 +222,9 @@ export function RouteHeader({ route, van }: { route: Route; van: boolean }) {
         <div className="dr-progress">
           <span style={{ width: Math.min(100, (progress * 100) / Math.max(1, total)) + '%' }} />
         </div>
-        <span>{van ? stats.delivered + ' entregadas' : num(route.km) + ' km'}</span>
+        <span>
+          {van ? stats.delivered + ' entregadas' : num(vehicleKm(route, route.vehicleId)) + ' km'}
+        </span>
       </div>
     </div>
   )
@@ -396,7 +398,8 @@ export function RoutePage({
           </div>
           <div className="dr-line">
             <Clock />
-            {num(route.km)} km · Llegada final {time(route.endedAt ?? route.end + route.delay)}
+            {num(vehicleKm(route, route.vehicleId))} km · Llegada final{' '}
+            {time(route.endedAt ?? route.end + route.delay)}
           </div>
           {nextStop(route) && route.date === state.today && (
             <Button onClick={() => go(linkTo('inicio', route))}>Ir a la próxima parada</Button>

@@ -319,6 +319,28 @@ body:has(.dr-app) .toasts > button:not(:last-child, .error) {
   height: 17px;
   flex-shrink: 0;
 }
+.dr-handover {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  min-height: 60px;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+.dr-handover > span {
+  display: grid;
+  gap: 4px;
+}
+.dr-handover > svg {
+  flex: none;
+}
+.dr-handover small {
+  font-size: 13px;
+  font-weight: 500;
+}
 .dr-access,
 .dr-saved {
   display: flex;

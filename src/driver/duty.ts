@@ -55,6 +55,21 @@ export function currentShift(s: State, driverId: string) {
   return s.shifts.find((sh) => sh.driverId === driverId && sh.date === s.today && sh.end == null)
 }
 
+/** Un retorno puede usar otra jornada del mismo conductor y vehículo en la misma fecha. */
+export function routeShift(s: State, route: Route) {
+  const at = route.endedAt ?? s.now
+  const visits = s.shifts.filter(
+    (sh) =>
+      sh.driverId === route.driverId &&
+      sh.vehicleId === route.vehicleId &&
+      sh.date === route.date &&
+      sh.start <= at &&
+      (sh.end == null || sh.end >= at),
+  )
+  const start = route.startedAt ?? route.start
+  return visits.find((sh) => sh.start <= start && (sh.end ?? at) >= start) ?? visits.at(-1)
+}
+
 function openDuty(s: State, driverId: string) {
   const shift = currentShift(s, driverId)
   if (!shift) throw new Error('Inicia tu jornada antes de continuar.')

@@ -9,7 +9,7 @@ import { ownRoute, stopData } from './duty'
 import { docLink, linkTo, type StopProps } from './navigation'
 import { outcomeText } from './routes'
 
-type Action = 'contact' | 'navigate'
+type Action = 'contact' | 'navigate' | 'handover'
 export function StopDetail({
   route,
   stop,
@@ -17,8 +17,9 @@ export function StopDetail({
   close,
 }: StopProps & { action?: Action; close: () => void }) {
   const { state, go, mutate, notify, session, path, params } = useApp()
-  const { order, address, eta, window } = stopData(state, route, stop)
+  const { order, address: target, eta, window } = stopData(state, route, stop)
   const [dialog, setDialog] = useState(action)
+  const address = dialog === 'handover' && route.rescuePoint ? route.rescuePoint : target
   const [note, setNote] = useState('')
   const [result, setResult] = useState('Confirma la recepción')
   const current = nextStop(route)?.id === stop.id
@@ -61,9 +62,11 @@ export function StopDetail({
       title={
         dialog === 'contact'
           ? 'Contactar'
-          : dialog === 'navigate'
-            ? 'Navegar'
-            : stopName + ' · ' + order.id
+          : dialog === 'handover'
+            ? 'Punto de relevo'
+            : dialog === 'navigate'
+              ? 'Navegar'
+              : stopName + ' · ' + order.id
       }
       onClose={close}
     >
@@ -114,8 +117,9 @@ export function StopDetail({
                 </Button>
               )}
           </>
-        ) : dialog === 'navigate' ? (
+        ) : dialog === 'navigate' || dialog === 'handover' ? (
           <>
+            {dialog === 'handover' && <p>Recibe la carga antes de continuar hacia {target.city}.</p>}
             <p>
               {address.dock} · {address.access}
             </p>

@@ -25,7 +25,7 @@ import { useApp } from '@/core/app'
 import { dateLabel, money, num, remaining, time } from '@/core/format'
 import type { Route, Stop, Vehicle } from '@/core/model'
 import { arrive, startRoute } from '@/core/operations'
-import { nextStop, readyVehicle } from '@/core/planning'
+import { nextStop, readyVehicle, vehicleKm } from '@/core/planning'
 import { Button, Notice } from '@/ui'
 import {
   breakMinutes,
@@ -36,6 +36,7 @@ import {
   ongoingBreak,
   ownRoute,
   routeStats,
+  routeShift,
   showDrivingTime,
   stopData,
 } from './duty'
@@ -46,7 +47,7 @@ import { DockDialog, EndShift, Inspection, PauseDialog } from './shift-dialogs'
 type HomeProps = {
   route: Route
   vehicle: Vehicle
-  open: (stop: Stop, action?: 'contact' | 'navigate') => void
+  open: (stop: Stop, action?: 'contact' | 'navigate' | 'handover') => void
 }
 
 export function ProofBanner({ route }: { route: Route }) {
@@ -75,18 +76,20 @@ export function ProofBanner({ route }: { route: Route }) {
 function Summary({ route }: { route: Route }) {
   const { state, go } = useApp()
   const stats = routeStats(route)
-  const day = state.shifts.find(
-    (sh) => sh.date === route.date && sh.vehicleId === route.vehicleId && sh.driverId === route.driverId,
-  )
-  const open = currentShift(state, route.driverId)
+  const day = routeShift(state, route)
+  const open = day?.end == null ? day : undefined
   const [closing, setClosing] = useState(false)
-  const next = state.routes.find(
-    (r) =>
-      r.id !== route.id &&
-      r.driverId === route.driverId &&
-      r.date === state.today &&
-      (r.status === 'published' || r.status === 'active'),
-  )
+  const next = state.routes
+    .filter(
+      (r) =>
+        r.id !== route.id &&
+        r.driverId === route.driverId &&
+        r.date === state.today &&
+        (r.status === 'published' || r.status === 'active' || r.status === 'blocked'),
+    )
+    .sort(
+      (a, b) => Number(b.status === 'active') - Number(a.status === 'active') || a.start - b.start,
+    )[0]
   const cost = state.expenses
     .filter((e) => e.routeId === route.id && e.driverId === route.driverId && e.status !== 'rejected')
     .reduce((n, e) => n + e.amount, 0)
@@ -113,8 +116,8 @@ function Summary({ route }: { route: Route }) {
             <span>Excepciones</span>
           </div>
           <div>
-            <strong>{num(route.km)} km</strong>
-            <span>Ruta</span>
+            <strong>{num(vehicleKm(route, route.vehicleId))} km</strong>
+            <span>{route.handovers?.length ? 'Tu tramo' : 'Ruta'}</span>
           </div>
         </div>
         <dl className="dr-info">
@@ -125,7 +128,8 @@ function Summary({ route }: { route: Route }) {
           <div>
             <dt>Ruta</dt>
             <dd>
-              {time(route.startedAt ?? route.start)}–{time(route.endedAt ?? route.end)}
+              {time(Math.max(route.startedAt ?? route.start, day?.start ?? 0))}–
+              {time(route.endedAt ?? route.end)}
             </dd>
           </div>
           {day && (
@@ -155,7 +159,7 @@ function Summary({ route }: { route: Route }) {
             <dd>{money(cost)}</dd>
           </div>
         </dl>
-        {stats.incidents > 0 && (
+        {stats.incidents > 0 && open && (
           <Notice tone="amber">
             Revisa las paradas con incidencias y la mercancía que quede a bordo antes de cerrar.
           </Notice>
@@ -208,7 +212,17 @@ export function Home({ route, vehicle, open }: HomeProps) {
     (!!trailer && !readyVehicle(trailer, route.date))
   const different = shift && shift.vehicleId !== vehicle.id
   const active = route.status === 'active'
-  const canAct = today && !blocked && !resting && !different
+  const current =
+    today &&
+    !active &&
+    state.routes.find(
+      (r) =>
+        r.id !== route.id &&
+        r.driverId === route.driverId &&
+        r.date === state.today &&
+        (r.status === 'active' || r.status === 'blocked'),
+    )
+  const canAct = today && !blocked && !resting && !different && !current
   const estimate =
     shift && today && !different && showDrivingTime(state, route, vehicle)
       ? drivingEstimate(state, shift)
@@ -216,6 +230,8 @@ export function Home({ route, vehicle, open }: HomeProps) {
   const lastIncident = state.incidents.find((i) => i.routeId === route.id && i.status !== 'resolved')
   const close = () => setDialog(undefined)
   const late = eta > window[1]
+  const handover = route.handovers?.findLast((h) => h.stopId === stop.id)
+  const previous = state.vehicles.find((v) => v.id === handover?.previousVehicle)
   function arrival(stop: Stop) {
     const changed = mutate((s) => {
       currentStop(s, route.driverId, route.id, stop.id)
@@ -243,6 +259,11 @@ export function Home({ route, vehicle, open }: HomeProps) {
     <Button variant="primary" onClick={() => setDialog('pause')}>
       <Coffee />
       Finalizar pausa
+    </Button>
+  ) : current ? (
+    <Button variant="primary" onClick={() => go(linkTo('inicio', current))}>
+      <MapPin />
+      Volver a {current.id}
     </Button>
   ) : different ? (
     <Button variant="primary" onClick={() => setDialog('end')}>
@@ -292,10 +313,27 @@ export function Home({ route, vehicle, open }: HomeProps) {
             En pausa desde las {time(resting.start)}. Vuelve a la jornada cuando hayas descansado.
           </Notice>
         )}
-        {different && today && (
+        {current && (
+          <Notice>
+            Ya tienes una ruta en curso. Completa {current.id} antes de iniciar este servicio.
+          </Notice>
+        )}
+        {different && today && !current && (
           <Notice tone="amber">
             Tienes una jornada abierta con otro vehículo. Ciérrala antes de cambiar.
           </Notice>
+        )}
+        {handover && route.rescuePoint && !docked && (
+          <button type="button" className="dr-handover" onClick={() => open(stop, 'handover')}>
+            <Truck size={20} />
+            <span>
+              <strong>
+                Relevo en {route.rescuePoint.city} · {time(handover.readyAt)}
+              </strong>
+              <small>{previous?.plate ?? 'Vehículo anterior'} · Ver punto de encuentro</small>
+            </span>
+            <ChevronRight className="dr-push" size={18} />
+          </button>
         )}
         <div className="dr-destination">
           <div>
