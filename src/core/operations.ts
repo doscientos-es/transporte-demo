@@ -29,6 +29,7 @@ export const reasons = [
   'Otra incidencia',
 ]
 export type Report = {
+  author?: string
   orderId: string
   type: string
   text: string
@@ -183,7 +184,7 @@ export function report(s: State, input: Report) {
   const r = s.routes.find((r) => r.id === o.routeId)
   const stop = r?.stops.find((st) => (stopId ? st.id === stopId : st.orderId === o.id && unfinished(st)))
   const driver = s.drivers.find((d) => d.id === r?.driverId)
-  const by = driver?.name ?? 'Tráfico'
+  const by = input.author ?? driver?.name ?? 'Tráfico'
   const incident: Incident = {
     id: uid('IN'),
     orderId,
