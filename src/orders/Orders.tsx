@@ -636,11 +636,13 @@ function OrderDetail({ o }: { o: Order }) {
                 onClick={() => go(detail('/documentos/pod/' + o.id))}
               />
             )}
-            <Row
-              icon={<Package size={18} />}
-              title="Vista del destinatario"
-              onClick={() => go(detail('/seguimiento/' + o.id))}
-            />
+            {!['request', 'quoted', 'cancelled'].includes(o.status) && (
+              <Row
+                icon={<Package size={18} />}
+                title="Vista del destinatario"
+                onClick={() => go(detail('/seguimiento/' + o.id))}
+              />
+            )}
           </Panel>
           {finance && (
             <Panel title={o.price ? 'Resultado del servicio' : 'Coste estimado'}>

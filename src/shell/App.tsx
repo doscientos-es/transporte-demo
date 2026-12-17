@@ -23,7 +23,17 @@ export function App({ workspace }: { workspace: Workspace }) {
   const state = useSyncExternalStore(workspace.subscribe, workspace.snapshot)
   const [user, setUser] = useState(() => initialSession(state, path))
   const session = user ?? asProfile(state, 'director')
+  useEffect(() => {
+    if (user && !path.startsWith('/seguimiento')) {
+      try {
+        sessionStorage.setItem('tramo.profile', JSON.stringify(user))
+      } catch {
+        /* Profile stays in memory. */
+      }
+    }
+  }, [user, path])
   const [choosing, choose] = useState(!user)
+  const [generation, refresh] = useState(0)
   const [search, showSearch] = useState(false)
   const [control, showControl] = useState(false)
   const [playing, play] = useState(false)
@@ -82,6 +92,8 @@ export function App({ workspace }: { workspace: Workspace }) {
   }
   function reset(scenario: number) {
     play(false)
+    showNotices([])
+    refresh((n) => n + 1)
     workspace.replace(seed(undefined, scenario))
     try {
       for (const key of Object.keys(localStorage))
@@ -177,7 +189,7 @@ export function App({ workspace }: { workspace: Workspace }) {
   }
   const content = allowed(state, session, path) ? (
     <Suspense fallback={<div className="page-loading" aria-label="Cargando" aria-busy="true" />}>
-      <Pages key={path} />
+      <Pages key={[path, generation, session.role, session.clientId, session.driverId].join(':')} />
     </Suspense>
   ) : (
     <Empty

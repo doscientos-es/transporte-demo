@@ -190,6 +190,19 @@ export function OrderForm({
         archived: false,
         events: [],
       }
+    const selectedDay = params.get('dia') ?? ''
+    if (
+      /^\d{4}-\d{2}-\d{2}$/.test(selectedDay) &&
+      selectedDay >= s.today &&
+      Number.isFinite(Date.parse(selectedDay))
+    )
+      initial.date = selectedDay
+    const origin = !client && s.addresses.find((a) => a.id === params.get('origen'))
+    if (origin) {
+      if (initial.destination.id === origin.id) initial.destination = initial.origin
+      initial.origin = { ...origin }
+      estimateOrder(s, initial)
+    }
     return initial
   })
   const [message, setMessage] = useState(existing?.message ?? '')

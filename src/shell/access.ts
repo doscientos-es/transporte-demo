@@ -131,7 +131,7 @@ export const navigation = [
 ]
 export const moduleOf = (path: string) => {
   const part = path.split('/')[1]
-  return part === 'rutas' ? 'trafico' : part || 'inicio'
+  return part === 'rutas' ? 'trafico' : part === 'centros' ? 'clientes' : part || 'inicio'
 }
 export function allowed(s: State, session: Session, path: string) {
   const [, part, ref, id] = path.split('/')
