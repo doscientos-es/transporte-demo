@@ -62,7 +62,9 @@ export function accountRows(s: State, showMoney: boolean) {
   const margin = new Map(earned.map((g) => [g.id, g]))
   const balances = new Map(showMoney ? s.invoices.map((i) => [i.id, invoiceBalance(s, i)]) : [])
   return s.clients.map((client) => {
-    const orders = s.orders.filter((o) => o.clientId === client.id)
+    const orders = s.orders.filter(
+      (o) => o.clientId === client.id && (showMoney || !['request', 'quoted'].includes(o.status)),
+    )
     const active = orders
       .filter(activeOrder)
       .sort((a, b) => a.date.localeCompare(b.date) || a.pickup[0] - b.pickup[0])
@@ -117,7 +119,7 @@ function centerWait(s: State, o: Order, origin: boolean) {
     .reduce((n, st) => n + st.readyAt! - st.arrivedAt!, 0)
 }
 
-export function centerRows(s: State) {
+export function centerRows(s: State, includeRequests = true) {
   const visits = new Map<string, { id: string; order: Order; pickup: boolean; wait: number }[]>()
   function record(o: Order, pickup: boolean) {
     const id = pickup ? o.origin.id : o.destination.id
@@ -126,7 +128,11 @@ export function centerRows(s: State) {
     visits.set(id, list)
   }
   for (const order of s.orders) {
-    if (order.status === 'cancelled') continue
+    if (
+      order.status === 'cancelled' ||
+      (!includeRequests && ['request', 'quoted'].includes(order.status))
+    )
+      continue
     record(order, true)
     record(order, false)
   }
