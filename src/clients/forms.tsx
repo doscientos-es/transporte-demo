@@ -220,7 +220,17 @@ export function ClientEditor({
   function submit() {
     if (
       mutate(
-        (state) => saveClient(state, draft, mode !== 'edit', extra),
+        (state) =>
+          saveClient(
+            state,
+            draft,
+            mode !== 'edit',
+            extra && {
+              ...extra,
+              contact: extra.contact.trim() || draft.contact,
+              phone: extra.phone.trim() || draft.phone,
+            },
+          ),
         mode === 'edit' ? 'Ficha actualizada' : 'Cliente creado',
       )
     ) {

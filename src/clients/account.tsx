@@ -564,10 +564,10 @@ export function ClientPage({ id }: { id: string }) {
       <Metrics
         items={[
           {
-            title: 'En curso',
+            title: 'Expediciones',
             icon: <ClipboardList size={16} />,
-            value: a.active.length,
-            info: a.orders.length + ' servicios en total',
+            value: a.orders.filter((o) => !o.archived).length,
+            info: a.active.length + ' en curso',
             onClick: () => go(detail('/expediciones?cliente=' + id)),
           },
           ...(financial
