@@ -119,6 +119,7 @@ export function App({ workspace }: { workspace: Workspace }) {
   }, [playing, step, workspace])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (path.startsWith('/seguimiento')) return
       if (e.key === 'Escape' && choosing && user && !control) {
         choose(false)
         return
@@ -140,7 +141,7 @@ export function App({ workspace }: { workspace: Workspace }) {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [session.role, choosing, user, control])
+  }, [session.role, choosing, user, control, path])
   useLayoutEffect(() => {
     const current = navigation.find((n) => n.id === moduleOf(path))
     document.title = choosing
@@ -201,7 +202,7 @@ export function App({ workspace }: { workspace: Workspace }) {
           {content}
         </div>
       )}
-      {search && <SearchDialog close={() => showSearch(false)} />}
+      {search && !publicView && <SearchDialog close={() => showSearch(false)} />}
       {control && (
         <Presentation
           close={() => showControl(false)}
@@ -211,7 +212,7 @@ export function App({ workspace }: { workspace: Workspace }) {
           step={step}
         />
       )}
-      {playing && !control && (
+      {playing && !control && !publicView && (
         <button type="button" className="play-control no-print" onClick={() => play(false)}>
           <Pause size={15} />
           Pausar · {time(state.now)}

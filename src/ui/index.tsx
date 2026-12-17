@@ -139,7 +139,6 @@ export function Modal({
       className={'tr-modal' + (wide ? ' tr-wide' : '')}
       closeLabel="Cerrar"
       expandLabel="Ampliar"
-      peekHeight="90dvh"
     >
       <div className="tr-modal-body">{children}</div>
     </ResponsiveDialog>
