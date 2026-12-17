@@ -158,6 +158,7 @@ export function allowed(s: State, session: Session, path: string) {
   if (!isOffice(session.role)) return part === 'conductor' || part === 'documentos'
   return navigation.some((n) => n.id === moduleOf(path) && n.roles.includes(session.role))
 }
+const partOfDriver = (path: string) => path === '/conductor' || path.startsWith('/conductor/')
 export function initialSession(s: State, path: string): Session | null {
   let saved: Session | null = null
   try {
@@ -170,7 +171,7 @@ export function initialSession(s: State, path: string): Session | null {
   if (path === '/') return null
   return asProfile(
     s,
-    path.startsWith('/conductor')
+    partOfDriver(path)
       ? 'truck'
       : path.startsWith('/portal') || path.startsWith('/seguimiento')
         ? 'client'
