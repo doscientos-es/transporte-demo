@@ -14,7 +14,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src tests scripts --deny-warnings",
-    "test": "vitest run src",
+    "test": "vitest run src --maxWorkers=2",
     "e2e": "playwright test",
     "format": "oxfmt --write src tests scripts",
     "quality": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
