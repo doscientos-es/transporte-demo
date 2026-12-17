@@ -1,0 +1,504 @@
+.fn-charts,
+.fn-chart-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(330px, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.fn-chart-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fn-charts > *,
+.fn-chart-pair > * {
+  min-width: 0;
+}
+.fn-charts > .fn-rows {
+  height: 100%;
+  grid-auto-rows: auto;
+  align-content: stretch;
+}
+.fn-charts > .panel {
+  display: flex;
+  flex-direction: column;
+}
+.fn-cost-chart {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 var(--fn-pad) var(--fn-pad);
+}
+.fn-ring {
+  position: relative;
+  width: 140px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.fn-ring svg {
+  width: 100%;
+  height: auto;
+}
+.fn-ring > div {
+  position: absolute;
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+.fn-ring small {
+  font-size: 11.5px;
+  color: var(--subtle);
+}
+.fn-ring strong {
+  font-weight: 655;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.fn-cost-key {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  align-content: center;
+}
+.fn-cost-key > div,
+.fn-cost-key button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 475;
+}
+.fn-cost-key strong {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fn-cost-key button:hover {
+  color: var(--brand-deep);
+}
+.fn-chart-caption {
+  color: var(--subtle);
+  font-size: 12px;
+  padding: 5px var(--fn-pad) 15px;
+}
+.fn-trend {
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+}
+.fn-chart-legend {
+  display: flex;
+  gap: 7px 15px;
+  font-size: 12.5px;
+  color: var(--subtle);
+  align-items: center;
+  padding: 0 var(--fn-pad);
+  flex-wrap: wrap;
+}
+.fn-chart-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.fn-chart-legend strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.fn-chart-legend small {
+  margin-left: auto;
+}
+.fn-trend-bars {
+  display: flex;
+  flex: 1;
+  position: relative;
+  min-height: 142px;
+  margin: 26px var(--fn-pad) 32px;
+  gap: 8px;
+}
+.fn-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  text-align: right;
+  font-size: 11px;
+  color: var(--subtle);
+  margin-block: -8px;
+  white-space: nowrap;
+}
+.fn-chart-columns {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+  align-items: stretch;
+  border-block: 1px dashed var(--line);
+  border-bottom-style: solid;
+}
+.fn-chart-columns::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  border-top: 1px dashed var(--line);
+}
+.fn-chart-columns button {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 1%;
+  max-width: 62px;
+  border-radius: 4px 4px 0 0;
+}
+.fn-chart-columns button.is-highlight,
+.fn-chart-columns button:not(:disabled):hover {
+  background: var(--brand-soft);
+}
+.fn-chart-columns button > small {
+  position: absolute;
+  top: calc(100% + 6px);
+  font-size: 11px;
+  color: var(--subtle);
+  white-space: nowrap;
+}
+.fn-bar-value {
+  display: block;
+  width: 45%;
+  background: var(--brand);
+  border-radius: 3px 3px 0 0;
+  max-width: 21px;
+}
+.fn-bar-cost {
+  background: var(--fn-reserve);
+}
+.fn-rate .panel-title {
+  padding-bottom: 0;
+}
+.fn-rate input[type='range'] {
+  width: 100%;
+  accent-color: var(--brand);
+  height: 24px;
+  cursor: pointer;
+}
+.fn-rate-impact {
+  display: grid;
+  gap: 4px;
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+}
+.fn-rate-impact span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--subtle);
+}
+.fn-rate-impact strong {
+  font-size: 25px;
+  line-height: 1.28;
+  letter-spacing: -0.03em;
+}
+.fn-report-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+}
+.fn-report-filters select:not([data-slot]),
+.fn-page .fn-select:not([data-slot]) {
+  width: auto;
+  max-width: 230px;
+  font-size: 13.5px;
+}
+.fn-date-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(130px, 190px));
+  width: 100%;
+}
+.fn-profit-cell {
+  display: inline-grid;
+  gap: 4px;
+  justify-items: end;
+  min-width: 76px;
+}
+.fn-profit-cell .fn-bar {
+  height: 4px;
+}
+.fn-profit-hero {
+  display: grid;
+  grid-template-columns: minmax(310px, 0.87fr) minmax(0, 1.5fr);
+  overflow: hidden;
+}
+.fn-profit-map {
+  min-width: 0;
+  min-height: 285px;
+  position: relative;
+  isolation: isolate;
+}
+.fn-profit-intro {
+  display: grid;
+  align-content: center;
+  gap: 17px;
+  padding: 22px 24px;
+}
+.fn-profit-intro h2 {
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  font-weight: 640;
+}
+.fn-profit-value {
+  display: grid;
+  gap: 3px;
+}
+.fn-profit-value strong {
+  font-size: clamp(31px, 3vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  font-weight: 645;
+  overflow-wrap: anywhere;
+}
+.fn-profit-value span {
+  color: var(--subtle);
+  font-size: 13px;
+  font-weight: 510;
+}
+.fn-profit-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+}
+.fn-profit-strip span {
+  display: grid;
+  gap: 4px;
+  color: var(--subtle);
+  font-size: 12.5px;
+}
+.fn-profit-strip strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+.fn-profit-team {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fn-profit-team button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand-deep);
+  font-weight: 550;
+  font-size: 13px;
+}
+.fn-profit-team button:hover {
+  text-decoration: underline;
+}
+.fn-bridge {
+  display: flex;
+  flex-direction: column;
+  container: fn-bridge / inline-size;
+}
+.fn-bridge-bars {
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  gap: 14px;
+  min-height: 148px;
+  margin: 38px 23px 56px;
+  flex: 1;
+}
+.fn-bridge-bars > i {
+  height: 1px;
+  background: var(--line);
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.fn-bridge-step {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.fn-bridge-step > div {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  border-radius: 4px 4px 1px 1px;
+  display: flex;
+  justify-content: center;
+}
+.fn-bridge-step > div strong {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  font-size: 12px;
+  white-space: nowrap;
+  font-weight: 590;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.fn-bridge-step:not(:last-child) > div::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 100%;
+  border-bottom: 1px dashed var(--fn-reserve);
+  width: calc(14px + 6%);
+}
+.fn-bridge-step:not(.is-end) > div::after {
+  bottom: 0;
+  top: auto;
+}
+.fn-bridge-step > span {
+  position: absolute;
+  top: calc(100% + 13px);
+  font-size: 12px;
+  color: var(--subtle);
+  font-weight: 490;
+}
+.fn-bridge-mini {
+  display: none;
+  padding: 0 var(--fn-pad) var(--fn-pad);
+  gap: 13px;
+}
+.fn-bridge-mini > div {
+  display: grid;
+  grid-template-columns: 82px minmax(20px, 1fr) minmax(90px, auto);
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+}
+.fn-bridge-mini strong {
+  text-align: right;
+}
+@container fn-bridge (max-width:620px) {
+  .fn-bridge-bars {
+    display: none;
+  }
+  .fn-bridge-mini {
+    display: grid;
+  }
+}
+@container fn-shell (min-width:1280px) {
+  .fn-cost-chart {
+    flex-direction: row;
+    gap: 20px;
+  }
+  .fn-ring {
+    width: 166px;
+  }
+  .fn-cost-key {
+    gap: 13px;
+  }
+}
+@container fn-shell (max-width:950px) {
+  .fn-charts,
+  .fn-chart-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fn-cost-chart {
+    flex-direction: row;
+    gap: 20px;
+  }
+  .fn-profit-intro {
+    padding: 18px;
+  }
+  .fn-report-filters select:not([data-slot]) {
+    max-width: 210px;
+  }
+}
+@container fn-shell (max-width:680px) {
+  .fn-profit-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fn-profit-intro {
+    gap: 13px;
+  }
+  .fn-profit-map {
+    min-height: 0;
+    height: 235px;
+  }
+  .fn-report-filters .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .fn-report-filters select:not([data-slot]),
+  .fn-page .fn-select:not([data-slot]) {
+    width: 100%;
+    max-width: 100%;
+    font-size: 14px;
+  }
+  .fn-chart-columns button > small.fn-odd {
+    display: none;
+  }
+  .fn-bridge-bars {
+    margin-inline: 16px;
+  }
+  .fn-chart-legend small {
+    margin-left: 0;
+  }
+  .fn-profit-team button {
+    min-height: 39px;
+  }
+  .fn-scale {
+    font-size: 10px;
+  }
+  .fn-trend-bars {
+    margin-inline: 12px;
+  }
+}
+@container fn-shell (max-width:485px) {
+  .fn-cost-chart {
+    flex-direction: column;
+    gap: 15px;
+  }
+  .fn-ring {
+    width: 138px;
+  }
+  .fn-cost-key {
+    gap: 9px;
+  }
+  .fn-chart-columns {
+    gap: 2px;
+  }
+  .fn-chart-columns button {
+    padding-inline: 1px;
+  }
+  .fn-chart-columns button > small {
+    font-size: 10px;
+  }
+  .fn-rate input[type='range'] {
+    height: 36px;
+  }
+  .fn-trend .tr-tabs {
+    width: 100%;
+  }
+  .fn-trend .tr-tabs button {
+    flex: 1;
+  }
+  .fn-profit-strip strong {
+    font-size: 16px;
+  }
+}

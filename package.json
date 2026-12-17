@@ -1,0 +1,47 @@
+{
+  "name": "tramo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Gestión de transporte por carretera y última milla",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/offline.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src tests scripts --deny-warnings",
+    "test": "vitest run src --maxWorkers=2",
+    "e2e": "playwright test",
+    "format": "oxfmt --write src tests scripts",
+    "quality": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+  },
+  "dependencies": {
+    "@doscientos/ui": "0.3.16",
+    "@fontsource-variable/inter": "5.3.2",
+    "@tanstack/react-router": "1.170.46",
+    "idb-keyval": "6.2.2",
+    "jspdf": "4.2.1",
+    "lucide-react": "1.87.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tailwindcss": "4.3.5",
+    "tw-animate-css": "1.4.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

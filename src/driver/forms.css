@@ -1,0 +1,525 @@
+.dr-app,
+.dr-dialog {
+  --dr-gutter: clamp(16px, 4.5vw, 22px);
+  --dr-tint: color-mix(in srgb, var(--brand) 7%, var(--surface));
+  --dr-ok: color-mix(in srgb, var(--good) 8%, var(--surface));
+  --dr-alert: color-mix(in srgb, var(--bad) 8%, var(--surface));
+  --dr-warning: color-mix(in srgb, var(--warning) 8%, var(--surface));
+  --dr-divider: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+:is(.dr-app, .dr-dialog)
+  :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea):not([data-slot]) {
+  min-height: 46px;
+  min-inline-size: 0;
+  font-size: 16px;
+  scroll-margin-block: 14vh 22vh;
+}
+:is(.dr-app, .dr-dialog) input[type='date'] {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+:is(.dr-app, .dr-dialog) .tr-btn {
+  min-height: 46px;
+  height: auto;
+  padding: 10px 13px;
+  gap: 8px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+:is(.dr-app, .dr-dialog) .tr-btn.tr-primary,
+:is(.dr-app, .dr-dialog) .tr-btn.tr-danger {
+  font-size: 15px;
+  min-height: 50px;
+}
+:is(.dr-app, .dr-dialog) .tr-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+:is(.dr-app, .dr-dialog) .tr-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+}
+:is(.dr-app, .dr-dialog) .tr-icon svg {
+  width: 20px;
+  height: 20px;
+}
+:is(.dr-app, .dr-dialog) .tr-field > span:first-child,
+.dr-label,
+.dr-checks legend {
+  font-size: 14px;
+  font-weight: 610;
+  letter-spacing: -0.02em;
+}
+.dr-label,
+.dr-between,
+.dr-filter-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dr-label .muted {
+  font-size: 13px;
+  font-weight: 450;
+}
+.dr-line,
+.dr-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dr-line svg,
+.dr-link svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.dr-link {
+  color: var(--brand-deep);
+  min-height: 44px;
+  font-weight: 580;
+  text-align: left;
+  justify-content: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 6px;
+}
+.dr-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dr-expand {
+  width: 100%;
+}
+.dr-push {
+  margin-inline-start: auto;
+}
+.dr-error {
+  font-size: 14px;
+  color: var(--bad);
+  font-weight: 550;
+  padding: 10px 12px;
+  background: var(--dr-alert);
+  border-radius: 8px;
+}
+.dr-stack,
+.dr-dialog,
+.dr-form,
+.dr-form-section,
+.dr-page,
+.dr-section {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+}
+.dr-stack {
+  gap: 8px;
+}
+.dr-dialog,
+.tr-modal-body form.dr-dialog {
+  font-size: 15px;
+  gap: 16px;
+  padding: 2px 3px 4px;
+  display: grid;
+}
+.dr-dialog h2 {
+  font-size: 21px;
+}
+.dr-dialog .dr-checks {
+  gap: 0;
+}
+.dr-checks legend {
+  padding-bottom: 4px;
+}
+.dr-checks .dr-check + .dr-check {
+  border-top: var(--dr-divider);
+}
+.dr-check {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 6px 0;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.42;
+}
+.dr-check input[type='checkbox'] {
+  width: 21px;
+  height: 21px;
+}
+.dr-two,
+.dr-method,
+.dr-money-date,
+.dr-reasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.dr-money-date {
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 1.08fr);
+}
+.dr-method {
+  gap: 4px;
+  background: var(--muted);
+  padding: 4px;
+  border-radius: 12px;
+  align-items: stretch;
+}
+.dr-app .dr-method .tr-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 6px;
+}
+.dr-app .dr-method .tr-btn[aria-pressed='true'] {
+  color: var(--brand-deep);
+  border-color: var(--line);
+  background: var(--surface);
+}
+.dr-presets {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.dr-presets .tr-btn {
+  padding: 8px 3px;
+  gap: 4px;
+  font-size: 13px;
+}
+.dr-presets .tr-btn[aria-pressed='true'],
+.dr-reasons .tr-btn[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+.dr-form,
+.dr-page {
+  width: 100%;
+  margin: 0 auto;
+  gap: 10px;
+  max-width: 680px;
+}
+.dr-form {
+  min-height: 100%;
+  grid-template-rows: auto;
+}
+.dr-form-section,
+.dr-section {
+  background: var(--surface);
+  padding: var(--dr-gutter);
+  border-block: var(--dr-divider);
+}
+.dr-form-section:first-child,
+.dr-section:first-child {
+  border-top: none;
+}
+.dr-form > :last-child:not(.dr-form-end),
+.dr-page > :last-child {
+  border-bottom: none;
+}
+.dr-app .dr-form-section {
+  gap: 14px;
+}
+.dr-form-end {
+  display: grid;
+  gap: 8px;
+  grid-column: 1/-1;
+  background: var(--surface);
+  position: sticky;
+  z-index: 4;
+  bottom: 0;
+  padding: 12px var(--dr-gutter) max(14px, env(safe-area-inset-bottom));
+  border-top: var(--dr-divider);
+}
+.dr-form-buttons {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.dr-form-buttons .tr-btn {
+  flex: 1;
+}
+.dr-form-buttons .tr-btn.tr-danger {
+  flex: 2;
+}
+.dr-manifest-title {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.dr-manifest-title h2 {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.dr-manifest-title p {
+  color: var(--subtle);
+  margin-top: 4px;
+}
+.dr-manifest-title p + p {
+  color: var(--ink);
+  font-weight: 550;
+}
+.dr-counter,
+.dr-counter-buttons {
+  display: flex;
+  align-items: center;
+}
+.dr-counter {
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 48px;
+}
+.dr-counter .dr-label {
+  font-size: 14px;
+}
+.dr-counter-buttons {
+  border-radius: 10px;
+  background: var(--muted);
+  gap: 2px;
+}
+.dr-counter-buttons .tr-icon {
+  color: var(--brand-deep);
+}
+.dr-app .dr-counter-buttons input[type='number'] {
+  width: 55px;
+  border: var(--dr-divider);
+  border-radius: 8px;
+  text-align: center;
+  padding: 6px 2px;
+  font-weight: 620;
+  appearance: textfield;
+}
+.dr-counter-buttons input::-webkit-inner-spin-button,
+.dr-counter-buttons input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.dr-pallets {
+  display: grid;
+  gap: 10px;
+  border-top: var(--dr-divider);
+  padding-top: 14px;
+}
+.dr-pallets .muted {
+  font-size: 13px;
+}
+.dr-photos .dr-two {
+  align-items: stretch;
+}
+.dr-samples,
+.dr-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.dr-samples button,
+.dr-thumb > button:first-child {
+  border: var(--dr-divider);
+  border-radius: 8px;
+  overflow: hidden;
+  color: var(--brand-deep);
+  font-size: 12px;
+  display: grid;
+  gap: 2px;
+  padding: 3px 2px 7px;
+  width: 100%;
+}
+.dr-thumb > button:first-child {
+  padding: 0;
+}
+.dr-samples button:hover,
+.dr-thumb:hover > button:first-child {
+  border-color: var(--brand);
+}
+.dr-thumb {
+  position: relative;
+}
+.dr-thumb img,
+.dr-large-img img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.dr-thumb img {
+  height: 118px;
+}
+.dr-large-img {
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--canvas);
+}
+.dr-large-img img {
+  max-height: 70dvh;
+}
+.dr-thumb .tr-icon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink);
+  border: var(--dr-divider);
+}
+.dr-app .tr-btn.dr-scan {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+}
+.dr-app .tr-btn.dr-scan-ok {
+  background: var(--dr-ok);
+  color: var(--good);
+  border-color: var(--good);
+}
+.dr-scanner {
+  padding: 0 0 10px;
+  border-bottom: var(--dr-divider);
+}
+.dr-label-image {
+  display: grid;
+  justify-items: center;
+  margin: 8px auto;
+  max-width: 285px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  gap: 4px;
+}
+.dr-label-image img {
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.dr-app .dr-reasons {
+  align-items: stretch;
+}
+.dr-app .dr-reasons .tr-btn {
+  text-align: left;
+  line-height: 1.29;
+  padding: 10px;
+  justify-content: flex-start;
+  min-height: 60px;
+}
+.dr-delivery [data-slot='signature-pad'] {
+  min-width: 0;
+  gap: 9px;
+}
+.dr-delivery [data-slot='signature-pad'] button {
+  min-height: 44px;
+  min-width: 44px;
+  height: auto;
+  color: var(--ink);
+  font-size: 13px;
+  border: var(--dr-divider);
+  padding-inline: 12px;
+}
+.dr-delivery [data-slot='signature-pad-surface'] {
+  position: relative;
+  display: block;
+  aspect-ratio: 5/2;
+  width: 100%;
+  min-width: 0;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 10px;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  background: var(--canvas);
+  overflow: hidden;
+}
+.dr-delivery [data-slot='signature-pad-surface'] svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ink);
+}
+.dr-delivery [data-slot='signature-pad-description'] {
+  font-size: 13px;
+  color: var(--subtle);
+}
+.dr-info {
+  display: grid;
+  gap: 12px;
+}
+.dr-info > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.dr-info dt {
+  color: var(--subtle);
+  font-size: 14px;
+}
+.dr-info dd {
+  font-weight: 570;
+  text-align: right;
+}
+@media (min-width: 700px) {
+  .dr-form,
+  .dr-page {
+    padding: 18px 0;
+    gap: 12px;
+  }
+  .dr-form-section,
+  .dr-form-section:first-child,
+  .dr-section,
+  .dr-section:first-child,
+  .dr-page > .dr-section:last-child {
+    border: var(--dr-divider);
+    border-radius: 12px;
+  }
+  .dr-form-end {
+    padding: 14px;
+    border: var(--dr-divider);
+    border-radius: 12px;
+  }
+}
+@media (min-width: 1024px) {
+  .dr-delivery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 1050px;
+    align-items: start;
+    padding-inline: 22px;
+  }
+  .dr-delivery .dr-form-buttons {
+    max-width: 440px;
+    margin-inline-start: auto;
+    width: 100%;
+  }
+}
+@media (max-width: 375px) {
+  .dr-app .dr-reasons .tr-btn,
+  .dr-app .dr-method .tr-btn {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .dr-app .dr-reasons .tr-btn {
+    padding: 8px;
+  }
+  .dr-counter-buttons {
+    gap: 0;
+  }
+  .dr-app .dr-counter-buttons input[type='number'] {
+    width: 47px;
+  }
+  .dr-counter .dr-label {
+    font-size: 13px;
+  }
+}
+@media (max-width: 345px) {
+  .dr-money-date {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

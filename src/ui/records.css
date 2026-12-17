@@ -1,0 +1,271 @@
+.records {
+  container-type: inline-size;
+}
+.records-tools,
+.records-pages,
+.record-filters,
+.records-bulk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 13px 15px;
+}
+.records-tools {
+  justify-content: space-between;
+}
+.records-tools:has(+ .record-filters:not(:empty)) {
+  padding-bottom: 6px;
+}
+.records-search {
+  width: min(310px, 100%);
+  flex: 1 1 200px;
+  max-width: 400px;
+  min-width: 0;
+}
+.records-search input {
+  font-size: 13px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.records-search input:not([data-slot]):focus {
+  box-shadow: none;
+}
+.records-config {
+  gap: 5px;
+}
+.records-config > div:first-of-type {
+  margin-left: auto;
+}
+.records-pages {
+  color: var(--subtle);
+  justify-content: space-between;
+  font-size: 12.5px;
+  padding-block: 10px;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+}
+.records-bulk {
+  padding-block: 8px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-size: 13px;
+}
+.record-filters {
+  padding-top: 4px;
+  padding-bottom: 10px;
+  gap: 6px;
+}
+.record-filters:empty {
+  display: none;
+}
+.filter-x {
+  font-size: 12px;
+  border-radius: 6px;
+  min-height: 28px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  padding: 4px 8px;
+}
+.records-grid {
+  border-radius: 0;
+  border-width: 0;
+  max-width: 100%;
+  overflow: auto;
+}
+.records-table {
+  width: 100%;
+  border: 0;
+  font-size: 13px;
+  text-align: left;
+  letter-spacing: -0.012em;
+}
+.records-table tr {
+  border-bottom: 1px solid var(--line);
+}
+.records-table tbody tr:last-child {
+  border-bottom: 0;
+}
+.records-table tbody tr[data-open] {
+  cursor: pointer;
+}
+.records-table tbody tr[data-open]:hover {
+  background: #f7f9ff;
+}
+.records-table tbody tr[data-selected] {
+  background: var(--brand-soft);
+}
+.records-table :is(td, th) {
+  padding: 12px 14px;
+  vertical-align: middle;
+  height: auto;
+  white-space: nowrap;
+  line-height: 1.45;
+}
+.records-table thead th {
+  padding-block: 0;
+  font-size: 12px;
+  font-weight: 555;
+  color: var(--subtle);
+  background: #f7f8fb;
+  border-top: 1px solid var(--line);
+}
+.records-table th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 11px;
+  font-weight: inherit;
+}
+.records-table th button:hover,
+.record-main:hover {
+  color: var(--brand);
+}
+.records-table th[aria-sort]:not([aria-sort='none']) {
+  color: var(--brand-deep);
+}
+.records-table .select-col {
+  width: 46px;
+  padding: 8px 0 8px 15px;
+}
+.records-table .select-col input {
+  vertical-align: middle;
+}
+.records-table .tr-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.records-table .record-next {
+  width: 28px;
+  color: var(--subtle);
+  padding-left: 0;
+}
+.record-main {
+  display: block;
+  text-align: left;
+  font-weight: 600;
+  white-space: normal;
+  min-width: 96px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+.record-main small,
+.records-table td small {
+  display: block;
+  color: var(--subtle);
+  font-size: 12px;
+  margin-top: 3px;
+  font-weight: 420;
+}
+.records-mobile {
+  display: none;
+}
+.record-column {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 42px;
+}
+.record-column + .record-column {
+  border-top: 1px solid var(--line);
+}
+.record-column:has(:disabled) {
+  color: var(--subtle);
+  cursor: default;
+}
+.record-open {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding: 14px 0;
+  text-align: left;
+}
+.record-open > span:first-child {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+.record-open > svg {
+  color: var(--subtle);
+  flex: none;
+}
+.record-mobile-row {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-inline: 14px;
+}
+.record-card {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.record-card > span:first-child {
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+.record-card > span:not(:first-child) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: right;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.record-card small {
+  color: var(--subtle);
+  font-weight: 440;
+  display: block;
+  text-align: left;
+}
+@container (max-width:700px) {
+  .records-grid {
+    display: none;
+  }
+  .records-mobile {
+    display: block;
+  }
+  .records-tools {
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px;
+  }
+  .records-config {
+    flex: 1 0 100%;
+    max-width: 100%;
+  }
+  .records-search {
+    flex: 1;
+    max-width: none;
+    width: 100%;
+  }
+  .records-search input {
+    font-size: 16px;
+  }
+  .records-pages {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 400px) {
+  .records-config {
+    gap: 4px;
+  }
+  .records-config .tr-icon {
+    width: 40px;
+    min-width: 40px;
+  }
+  .records-config > .tr-btn {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+}
