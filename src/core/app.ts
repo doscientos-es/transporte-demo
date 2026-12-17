@@ -6,17 +6,17 @@ export interface App {
   state: State
   session: Session
   mutate: Mutate
-  go: (path:string,replace?:boolean)=>void
+  go: (path: string, replace?: boolean) => void
   path: string
   params: URLSearchParams
-  notify: (message:string,tone?:NoticeTone)=>void
-  switchRole: (role:Role,id?:string,path?:string)=>void
-  profiles: ()=>void
-  present: ()=>void
+  notify: (message: string, tone?: NoticeTone) => void
+  switchRole: (role: Role, id?: string, path?: string) => void
+  profiles: () => void
+  present: () => void
 }
-export const AppContext=createContext<App|null>(null)
-export function useApp(){
-  const app=useContext(AppContext)
-  if(!app) throw new Error('No se pudo cargar el espacio de trabajo.')
+export const AppContext = createContext<App | null>(null)
+export function useApp() {
+  const app = useContext(AppContext)
+  if (!app) throw new Error('No se pudo cargar el espacio de trabajo.')
   return app
 }

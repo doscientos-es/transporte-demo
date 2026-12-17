@@ -25,7 +25,7 @@ export type Vehicle = {
   itv: string
   insurance: string
   nextService: number
-  inspections: {date:string; text:string; cost:number; odometer:number}[]
+  inspections: { date: string; text: string; cost: number; odometer: number }[]
   archived?: boolean
 }
 export type Driver = {
@@ -39,7 +39,7 @@ export type Driver = {
   base: string
   hourly: number
   carrier?: string
-  absences: {start:string; end:string; reason:string}[]
+  absences: { start: string; end: string; reason: string }[]
   archived?: boolean
 }
 export type Address = Point & {
@@ -66,7 +66,7 @@ export type Client = {
   paymentDays: number
   archived?: boolean
 }
-export type Event = { date:string; at:number; text:string; by:string; internal?:boolean }
+export type Event = { date: string; at: number; text: string; by: string; internal?: boolean }
 export type Proof = {
   date: string
   at: number
@@ -84,7 +84,18 @@ export type Proof = {
   routeId: string
   vehicleId: string
 }
-export type OrderStatus = 'request' | 'quoted' | 'accepted' | 'assigned' | 'published' | 'transit' | 'delivered' | 'partial' | 'failed' | 'returned' | 'cancelled'
+export type OrderStatus =
+  | 'request'
+  | 'quoted'
+  | 'accepted'
+  | 'assigned'
+  | 'published'
+  | 'transit'
+  | 'delivered'
+  | 'partial'
+  | 'failed'
+  | 'returned'
+  | 'cancelled'
 export type Order = {
   id: string
   clientId: string
@@ -95,15 +106,15 @@ export type Order = {
   message?: string
   origin: Address
   destination: Address
-  pickup: [number,number]
-  delivery: [number,number]
+  pickup: [number, number]
+  delivery: [number, number]
   goods: string
   units: number
   pallets: number
   kg: number
   m3: number
   requirements: string[]
-  vehicleType: Exclude<VehicleType,'trailer'>
+  vehicleType: Exclude<VehicleType, 'trailer'>
   urgent: boolean
   notes: string
   km: number
@@ -168,7 +179,15 @@ export type Incident = {
   events: Event[]
   blocksBilling?: boolean
 }
-export const categories = ['Combustible', 'Peajes', 'Aparcamiento', 'Dietas', 'Hotel', 'Reparación', 'Otros'] as const
+export const categories = [
+  'Combustible',
+  'Peajes',
+  'Aparcamiento',
+  'Dietas',
+  'Hotel',
+  'Reparación',
+  'Otros',
+] as const
 export type Expense = {
   id: string
   driverId: string
@@ -176,7 +195,7 @@ export type Expense = {
   routeId: string
   orderId?: string
   date: string
-  category: typeof categories[number]
+  category: (typeof categories)[number]
   amount: number
   description: string
   status: 'pending' | 'approved' | 'rejected' | 'reimbursed'
@@ -184,6 +203,8 @@ export type Expense = {
   liters?: number
   odometer?: number
   rejectionReason?: string
+  fullTank?: boolean
+  review?: { date: string; by: string; note: string }
 }
 export type Shift = {
   driverId: string
@@ -194,7 +215,7 @@ export type Shift = {
   odometer: number
   endOdometer?: number
   checklist: string[]
-  breaks: {start:number; end?:number}[]
+  breaks: { start: number; end?: number }[]
 }
 export type Invoice = {
   id: string
@@ -204,7 +225,9 @@ export type Invoice = {
   status: 'draft' | 'issued' | 'paid'
   paidAt?: string
   creditOf?: string
-  lines: {orderId:string; label:string; amount:number}[]
+  creditReason?: string
+  party?: { name: string; taxId: string; address: string }
+  lines: { orderId: string; label: string; amount: number }[]
   taxRate: number // percent
 }
 export type State = {
@@ -221,8 +244,8 @@ export type State = {
   expenses: Expense[]
   invoices: Invoice[]
   shifts: Shift[]
-  recoveries: {clientId:string; date:string; units:number; note:string}[]
-  settlements: {driverId:string; date:string; routeIds:string[]; amount:number}[]
+  recoveries: { clientId: string; date: string; units: number; note: string }[]
+  settlements: { driverId: string; date: string; routeIds: string[]; amount: number }[]
 }
 export type Change = (state: State) => void
 export type Mutate = (change: Change, success?: string) => boolean
