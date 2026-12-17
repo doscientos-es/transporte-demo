@@ -161,7 +161,7 @@ export function customerMap(s: State, order: Order, summary: Shipment, recipient
   const progress = summary.arrived || delivered ? 1 : personalProgress(s, order, base.progress)
   return {
     id: order.id,
-    label: base.label,
+    label: order.origin.city === order.destination.city ? 'Reparto en ' + order.origin.city : base.label,
     vehicleType: base.vehicleType,
     status,
     progress,
@@ -195,7 +195,7 @@ const eventLabels: [RegExp, string][] = [
   [/^Reprogramada para el/, 'Entrega reprogramada'],
   [/^Segundo intento previsto/, 'Segundo intento programado'],
   [/^Retraso previsto/, 'Hora de llegada actualizada'],
-  [/^Nuevo vehículo confirmado/, 'Transporte reanudado con otro vehículo'],
+  [/^Nuevo vehículo confirmado/, 'Vehículo de relevo confirmado'],
   [/^Transporte detenido/, 'Transporte en pausa'],
   [/^Incidencia resuelta/, 'Incidencia resuelta'],
   [/^Incidencia ·/, 'Incidencia registrada'],

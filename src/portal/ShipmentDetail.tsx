@@ -59,10 +59,7 @@ function Share({ order, close }: { order: Order; close: () => void }) {
   return (
     <Modal title="Compartir seguimiento" onClose={close}>
       <div className="pt-share">
-        <p>
-          El destinatario verá el estado del envío {order.id}, la previsión de entrega y el trayecto
-          entre localidades.
-        </p>
+        <p>Este enlace permite consultar el estado del envío {order.id} y su previsión de entrega.</p>
         <input
           aria-label="Enlace de seguimiento"
           value={url}
