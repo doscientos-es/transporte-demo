@@ -617,4 +617,7 @@ button.tr-row:hover {
     print-color-adjust: exact;
   }
 }
-.tr-tabs { min-width: 0; min-inline-size: 0; }
+.tr-tabs {
+  min-width: 0;
+  min-inline-size: 0;
+}
