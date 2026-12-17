@@ -8,7 +8,7 @@ type Edge = [from: number, to: number, metres: number, ms: number, path: string]
 const edges: Edge[] = JSON.parse(compact)
 const outgoing: number[][] = []
 for (const [i, edge] of edges.entries()) {
-  (outgoing[edge[0]] ??= []).push(i)
+  ;(outgoing[edge[0]] ??= []).push(i)
 }
 
 const stops = [...places, ...barcelonaRound]
@@ -29,7 +29,7 @@ function pathsFrom(origin: number) {
     const node = queue[cursor]
     queued[node] = 0
     for (const index of outgoing[node] ?? []) {
-      const [,to,,ms] = edges[index]
+      const [, to, , ms] = edges[index]
       const cost = costs[node] + ms
       if (cost >= costs[to]) continue
       costs[to] = cost
@@ -71,13 +71,18 @@ const paths = new Map<string, Point[]>()
 
 export function loadDetails() {
   pending ??= fetch('/maps/red.json')
-    .then(r => r.json())
+    .then((r) => r.json())
     .then((rows: Edge[]) => {
       // Una actualización de caché no debe cambiar la red de una pestaña abierta.
-      if (rows.length === edges.length && rows.every((r,i) =>
-        r[0] === edges[i][0] && r[1] === edges[i][1] && r[2] === edges[i][2])) detail = rows
+      if (
+        rows.length === edges.length &&
+        rows.every((r, i) => r[0] === edges[i][0] && r[1] === edges[i][1] && r[2] === edges[i][2])
+      )
+        detail = rows
     })
-    .catch(() => { pending = undefined })
+    .catch(() => {
+      pending = undefined
+    })
   return pending
 }
 
