@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Boxes,
-  ChevronRight,
   Clock3,
   PackageCheck,
   Sparkles,
@@ -178,10 +177,7 @@ export function Pending({ orders, edit }: { orders: Order[]; edit: (draft: Edito
               {o.id} · {customer(o)}
             </div>
             <div>
-              {kindLabel[o.vehicleType]} · {num(o.kg)} kg{' '}
-              <span className="link">
-                Asignar <ChevronRight size={14} />
-              </span>
+              {kindLabel[o.vehicleType]} · {num(o.kg)} kg <span className="link">Asignar</span>
             </div>
           </div>
         )}

@@ -513,32 +513,51 @@
     margin: auto;
   }
   .profile-art {
+    padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+    height: calc(clamp(98px, 16svh, 146px) + env(safe-area-inset-top));
+    justify-content: center;
+  }
+  .profile-art .tr-brand {
+    font-size: clamp(23px, 6.6vw, 32px);
+  }
+  .profile-art .tr-brand svg {
+    width: 1.2em;
+    height: 1.1em;
+  }
+  .profile-art .freight-scene {
+    top: calc(50% + env(safe-area-inset-top) * 0.5);
+    left: 73%;
+    width: min(62%, clamp(176px, 28svh, 258px));
+  }
+  .profile-art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to right, #e6eeff 26%, transparent 55%);
+    pointer-events: none;
+  }
+  .profile-preview {
     display: none;
   }
   .chooser {
-    padding: calc(22px + env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+    padding: clamp(14px, 2.8svh, 24px) 20px max(12px, env(safe-area-inset-bottom));
   }
   .chooser-top {
-    position: static;
+    top: clamp(11px, 2.3svh, 20px);
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 28px;
-  }
-  .chooser-top > .tr-brand {
-    display: inline-flex;
   }
   .chooser h1 {
     font-size: 23px;
     margin-bottom: 16px;
   }
   .role-choice {
-    padding: 12px;
+    padding: clamp(8px, calc(5svh - 27px), 13px) 12px;
     gap: 12px;
-    min-height: 69px;
+    min-height: 60px;
   }
   .role-list {
-    gap: 9px;
+    gap: clamp(6px, 1.05svh, 10px);
   }
   .role-body strong {
     font-size: 14.5px;

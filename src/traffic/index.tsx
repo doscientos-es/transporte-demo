@@ -164,10 +164,13 @@ function Planner() {
             'Cargas para la vuelta · Hoy, ' + time(s.now)
           ) : (
             <span>
-              {weekly
-                ? 'Semana del ' + dateLabel(week[0]) + ' al ' + dateLabel(week[6])
-                : (date === s.today ? 'Hoy, ' : '') + dateLabel(date, false)}{' '}
-              · {raw.length} rutas · {pending.length} sin asignar
+              <span className="dispatch-period">
+                {weekly
+                  ? 'Semana del ' + dateLabel(week[0]) + ' al ' + dateLabel(week[6])
+                  : (date === s.today ? 'Hoy, ' : '') + dateLabel(date, false)}{' '}
+                ·{' '}
+              </span>
+              {raw.length} {raw.length === 1 ? 'ruta' : 'rutas'} · {pending.length} sin asignar
             </span>
           )
         }

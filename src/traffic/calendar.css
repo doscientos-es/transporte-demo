@@ -297,7 +297,43 @@
   font-size: 14px;
   letter-spacing: -0.02em;
 }
+.week-rail,
+.agenda-status,
+.agenda-empty {
+  display: none;
+}
 @media (max-width: 767px) {
+  .dispatch-period,
+  .calendar-day[data-selected='false'] {
+    display: none;
+  }
+  .week-rail {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .week-rail button {
+    display: grid;
+    text-transform: capitalize;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--subtle);
+    border-radius: 8px;
+    padding-block: 6px;
+  }
+  .week-rail button b {
+    font-size: 15px;
+  }
+  .week-rail button[aria-current] {
+    color: var(--brand);
+    background: var(--soft, #edf1ff);
+  }
+  .week-rail button[aria-pressed='true'] {
+    background: var(--brand);
+    color: white;
+  }
   .calendar-grid {
     grid-auto-flow: row;
     grid-template-columns: minmax(0, 1fr);
@@ -331,17 +367,67 @@
   .board-col button span {
     font-size: 13px;
   }
+  .time-scroll {
+    --agenda-width: 0px;
+    max-height: none;
+    border: 0;
+  }
   .time-line {
-    grid-template-columns: 124px minmax(0, 1fr);
+    grid-template-columns: 32% minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 12px;
   }
   .time-line > button {
-    padding-inline: 10px;
+    position: static;
+    padding: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    border: none;
   }
-  .time-line .tr-avatar {
+  .time-scale,
+  .time-line .tr-avatar,
+  .time-track > i,
+  .agenda-instructions {
     display: none;
   }
-  .time-scroll {
-    max-height: 60svh;
+  .time-track {
+    background: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    align-content: center;
+  }
+  .time-track .plan-item {
+    position: static;
+    width: auto !important;
+    padding: 9px 10px;
+    gap: 3px;
+    white-space: normal;
+    cursor: pointer;
+  }
+  .time-track .plan-item span {
+    font-size: 12px;
+  }
+  .agenda-status,
+  .agenda-empty {
+    display: block;
+  }
+  .agenda-empty {
+    font-size: 13px;
+    color: var(--subtle);
+    padding: 6px;
+  }
+  .timeline-loose {
+    padding: 8px 12px;
+  }
+  .timeline-loose b {
+    margin-right: 0;
+  }
+  .timeline-loose button {
+    white-space: normal;
+    flex: none;
+    max-width: calc(100% - 85px);
+    text-align: left;
   }
   .timeline-loose button {
     min-height: 40px;

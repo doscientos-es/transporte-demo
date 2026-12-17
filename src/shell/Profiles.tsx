@@ -45,7 +45,6 @@ export function Profiles({ onClose }: { onClose?: () => void }) {
         </div>
         <section className="chooser">
           <div className="chooser-top">
-            <Brand />
             {onClose && (
               <IconButton label="Volver" onClick={onClose}>
                 <X />

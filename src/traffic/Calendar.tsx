@@ -74,6 +74,21 @@ export function Week({
           {rows.length} rutas · {num(rows.reduce((n, r) => n + r.km, 0))} km
         </span>
       </div>
+      <nav className="week-rail" aria-label="Día de la semana">
+        {days.map((day) => (
+          <button
+            key={day}
+            type="button"
+            aria-pressed={day === date}
+            aria-label={dateLabel(day, true)}
+            aria-current={day === s.today ? 'date' : undefined}
+            onClick={() => show(day, 'calendario')}
+          >
+            {new Date(day + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short' })}
+            <b>{Number(day.slice(-2))}</b>
+          </button>
+        ))}
+      </nav>
       <div className="calendar-grid">
         {days.map((day) => {
           const routes = rows.filter((r) => r.date === day)
@@ -148,7 +163,9 @@ export function Timeline({ rows, date, edit, pending }: PlanProps) {
   const list = fleet
     .map((f) => ({ ...f, items: rows.filter((r) => (driver ? r.driverId : r.vehicleId) === f.id) }))
     .filter((f) => all || f.items.length)
-    .sort((a, b) => b.items.length - a.items.length)
+    .sort(
+      (a, b) => b.items.length - a.items.length || (a.items[0]?.start ?? 0) - (b.items[0]?.start ?? 0),
+    )
   const from = Math.min(6, Math.floor(Math.min(...rows.map((r) => r.start)) / 60))
   const to = Math.max(22, Math.ceil(Math.max(...rows.map((r) => r.end + r.delay)) / 60))
   const hours = Array.from({ length: Math.min(48, to - from) }, (_, i) => i + from)
@@ -200,7 +217,10 @@ export function Timeline({ rows, date, edit, pending }: PlanProps) {
         </div>
       )}
       <div className="time-scroll">
-        <div className="time-inner" style={{ minWidth: hours.length * 68 + 174 }}>
+        <div
+          className="time-inner"
+          style={{ minWidth: 'var(--agenda-width, ' + (hours.length * 68 + 174) + 'px)' }}
+        >
           <div className="time-line time-scale">
             <span>{dateLabel(date, true)}</span>
             <div>
@@ -267,15 +287,21 @@ export function Timeline({ rows, date, edit, pending }: PlanProps) {
                     <span>
                       {period(r)} · {driver ? plate(s, r) : driverName(s, r)}
                     </span>
+                    <span className="agenda-status">
+                      {routeLabels[r.status]} · {r.id}
+                    </span>
                   </button>
                 ))}
+                {!f.items.length && (
+                  <span className="agenda-empty">{f.unavailable ? 'Sin servicio' : 'Sin rutas'}</span>
+                )}
                 {today && <i style={{ left: pos(s.now) + '%' }} />}
               </div>
             </div>
           ))}
         </div>
       </div>
-      <p className="muted text-xs px-4 py-3">
+      <p className="agenda-instructions muted text-xs px-4 py-3">
         Arrastra una ruta sin iniciar o un servicio pendiente a una franja. Revisa los cambios antes de
         guardar.
       </p>
