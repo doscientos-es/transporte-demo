@@ -16,6 +16,7 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { useApp } from '@/core/app'
+import { documentAllowed } from '@/finance/library'
 import { dateLabel, money, norm, num, time } from '@/core/format'
 import type { Route } from '@/core/model'
 import { Avatar, Button, Empty, Status } from '@/ui'
@@ -173,7 +174,7 @@ export function Documents({ route }: { route?: Route }) {
   if (selected) {
     for (const id of new Set(selected.stops.map((st) => st.orderId))) {
       const order = state.orders.find((o) => o.id === id)
-      if (!order) continue
+      if (!order || !documentAllowed(state, session, 'orden', id)) continue
       const info = id + ' · ' + order.destination.name
       const foreign = order.origin.country !== order.destination.country
       if (order.proofs.some((p) => p.driverId === session.driverId && p.routeId === selected.id))
@@ -191,7 +192,7 @@ export function Documents({ route }: { route?: Route }) {
       )
     }
     for (const expense of state.expenses.filter(
-      (e) => e.driverId === session.driverId && e.routeId === selected.id && !!e.receipt,
+      (e) => e.driverId === session.driverId && e.routeId === selected.id,
     ))
       options.push({
         type: 'ticket',

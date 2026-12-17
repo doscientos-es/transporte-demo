@@ -332,13 +332,11 @@ function ExpenseDetail({
         </dl>
         {e.rejectionReason && <Notice tone="red">{e.rejectionReason}</Notice>}
         {e.review?.note && e.review.note !== e.rejectionReason && <Notice>{e.review.note}</Notice>}
-        {e.receipt && (
-          <Button onClick={() => go(docLink('ticket', e.id, linkTo('gastos', route)))}>
-            <ReceiptText />
-            Abrir ticket
-            <ArrowRight />
-          </Button>
-        )}
+        <Button onClick={() => go(docLink('ticket', e.id, linkTo('gastos', route)))}>
+          <ReceiptText />
+          {e.receipt ? 'Abrir ticket' : 'Ver ficha del gasto'}
+          <ArrowRight />
+        </Button>
       </div>
     </Modal>
   )

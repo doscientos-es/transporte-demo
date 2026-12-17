@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, Copy, ExternalLink, FileText, MapPin, Phone } from 'lucide-react'
 import { useApp } from '@/core/app'
+import { documentAllowed } from '@/finance/library'
 import { event, num, time } from '@/core/format'
 import { nextStop } from '@/core/planning'
 import { Button, Field, Modal, Notice } from '@/ui'
@@ -212,10 +213,12 @@ export function StopDetail({
                   <strong>{i.type}</strong> · {i.text}
                 </Notice>
               ))}
-            <Button onClick={() => document('albaran')}>
-              <FileText />
-              Abrir albarán
-            </Button>
+            {documentAllowed(state, session, 'albaran', order.id) && (
+              <Button onClick={() => document('albaran')}>
+                <FileText />
+                Abrir albarán
+              </Button>
+            )}
             {order.proofs.some((p) => p.driverId === route.driverId) && (
               <Button onClick={() => document('pod')}>
                 <FileText />
