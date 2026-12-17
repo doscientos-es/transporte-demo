@@ -69,7 +69,9 @@ export function DockReview({ order: o, close }: { order: Order; close: () => voi
             [num(o.waitMin) + ' min a ' + money(waitHourly(s, o)) + '/h', money(cost.wait)],
             [
               'Margen tras la espera',
-              <span className={amountTone(cost.margin)}>{money(cost.margin)}</span>,
+              <span key="margin" className={amountTone(cost.margin)}>
+                {money(cost.margin)}
+              </span>,
             ],
           ]}
         />

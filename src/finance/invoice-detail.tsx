@@ -136,7 +136,12 @@ export function PrepareInvoice({ orders, close }: { orders: Order[]; close: () =
               money(net),
             ],
             ['IVA 21 %', money(tax)],
-            ['Total', <strong className="fn-blue text-lg">{money(net + tax)}</strong>],
+            [
+              'Total',
+              <strong key="total" className="fn-blue text-lg">
+                {money(net + tax)}
+              </strong>,
+            ],
           ]}
         />
         <div className="fn-footer">
