@@ -1,6 +1,6 @@
 import { type Atlas, type Label, terrainBox, units } from './atlas'
 import { type Camera, type Size, type Rect, screen, intersects } from './camera'
-import { project } from './geometry'
+import { project, type XY } from './geometry'
 import { places } from './places'
 
 const sea = '#d9ecf7'
@@ -93,12 +93,64 @@ const nationalRoads: Label[] = [
   ...project({ lat: Number(lat), lng: Number(lng) }),
 }))
 
-function text(ctx: CanvasRenderingContext2D, atlas: Atlas, camera: Camera, size: Size, blocked: Rect[]) {
+// Una cuadrícula en píxeles impide poner nombres sobre el trazado. El coste
+// por candidato depende del tamaño de la etiqueta, no de la longitud de ruta.
+function routeMask(lines: XY[][], camera: Camera, size: Size) {
+  const step = 6
+  const columns = Math.ceil(size.width / step)
+  const rows = Math.ceil(size.height / step)
+  const occupied = new Uint8Array(columns * rows)
+  for (const line of lines) {
+    let start: XY | undefined
+    for (const point of line) {
+      const end = screen(point, camera, size)
+      const a = start
+      start = end
+      if (
+        !a ||
+        Math.min(a.x, end.x) > size.width ||
+        Math.max(a.x, end.x) < 0 ||
+        Math.min(a.y, end.y) > size.height ||
+        Math.max(a.y, end.y) < 0
+      )
+        continue
+      const dx = end.x - a.x,
+        dy = end.y - a.y
+      const samples = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / step) || 1
+      for (let i = 0; i <= samples; i++) {
+        const x = Math.floor((a.x + (dx * i) / samples) / step)
+        const y = Math.floor((a.y + (dy * i) / samples) / step)
+        if (x >= 0 && x < columns && y >= 0 && y < rows) occupied[y * columns + x] = 1
+      }
+    }
+  }
+  return (rect: Rect) => {
+    for (let y = Math.floor(rect.top / step); y <= Math.floor(rect.bottom / step); y++)
+      for (let x = Math.floor(rect.left / step); x <= Math.floor(rect.right / step); x++)
+        if (occupied[y * columns + x]) return true
+    return false
+  }
+}
+
+function text(
+  ctx: CanvasRenderingContext2D,
+  atlas: Atlas,
+  camera: Camera,
+  size: Size,
+  blocked: Rect[],
+  lines: XY[][],
+) {
   const scale = camera.scale
   const metro = scale > 290000
-  const used = [...blocked, { left: size.width - 53, top: 0, right: size.width, bottom: 177 }]
+  const used = [
+    ...blocked,
+    { left: size.width - 56, top: 0, right: size.width, bottom: 184 },
+    { left: size.width - 149, top: size.height - 18, right: size.width, bottom: size.height },
+  ]
+  const hitsRoute = routeMask(lines, camera, size)
   const drawn = new Set<string>()
-  const companies = atlas.base.cities
+  const cities = atlas.base.cities
+  const narrow = size.width < 500
   ctx.lineJoin = 'round'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -107,6 +159,9 @@ function text(ctx: CanvasRenderingContext2D, atlas: Atlas, camera: Camera, size:
     const { x, y } = screen(label, camera, size)
     if (x < 12 || y < 10 || x > size.width - 12 || y > size.height - 15) return
     const name = label.text
+      .replace('Castellón de la Plana', 'Castellón')
+      .replace('La Coruña', 'A Coruña')
+      .replace('Orense', 'Ourense')
     const shield = label.rank === 0
     const zone = label.rank < 0
     const water = zone && /^(Mar|Océano) /.test(name)
@@ -117,7 +172,7 @@ function text(ctx: CanvasRenderingContext2D, atlas: Atlas, camera: Camera, size:
     const weight = city || shield ? 650 : zone ? 540 : 520
     ctx.font = `${water ? 'italic ' : ''}${weight} ${font}px "Inter Variable", Inter, Arial, sans-serif`
     const w = Math.ceil(ctx.measureText(name).width)
-    const pad = shield ? 11 : zone ? 7 : city ? 6 : 5
+    const pad = shield ? 13 : zone ? 9 : city ? 8 : 7
     const dx = Math.min(w * 0.63 + 13, 70)
     const candidates =
       shield || zone
@@ -132,6 +187,11 @@ function text(ctx: CanvasRenderingContext2D, atlas: Atlas, camera: Camera, size:
             [dx, -10],
             [-dx, 10],
           ]
+    if (city)
+      for (const y of [29, -29, 38, -38, 0, 15, -15]) {
+        for (const x of [0, -19, 19, -37, 37, 67, -67]) candidates.push([x, y])
+      }
+    if (!city && !zone && !shield && scale < 22500) candidates.length = 4
     for (const [ox, oy] of candidates) {
       const px = x + ox,
         py = y + oy
@@ -141,7 +201,8 @@ function text(ctx: CanvasRenderingContext2D, atlas: Atlas, camera: Camera, size:
         box.top < 0 ||
         box.right > size.width ||
         box.bottom > size.height ||
-        used.some((item) => intersects(box, item))
+        used.some((item) => intersects(box, item)) ||
+        hitsRoute(box)
       )
         continue
       used.push(box)
@@ -178,16 +239,16 @@ function text(ctx: CanvasRenderingContext2D, atlas: Atlas, camera: Camera, size:
     }
   }
 
-  for (const label of companies) if (major.has(label.text)) draw(label)
+  for (const label of cities) if (major.has(label.text)) draw(label)
   for (const label of localities) if (major.has(label.text)) draw(label)
   if (metro) for (const label of districts) draw(label)
-  for (const label of companies) if (label.rank > 220000) draw(label)
+  for (const label of cities) if (label.rank > 220000) draw(label)
   if (scale < 55000) for (const label of regions) draw(label)
   if (scale > 26000) for (const label of localities) draw(label)
-  for (const label of companies) if (scale > 12000 || label.rank > 72000) draw(label)
-  for (const label of localities) draw(label)
+  for (const label of cities) if (scale > 15000 || label.rank > (narrow ? 155000 : 72000)) draw(label)
+  if (!cities.length || scale > 16000) for (const label of localities) draw(label)
   const shields = scale > 23000 && atlas.roads ? atlas.roads.shields : nationalRoads
-  for (const label of shields) draw(label)
+  if (!narrow || scale > 24000) for (const label of shields) draw(label)
 }
 
 export function paint(
@@ -196,6 +257,7 @@ export function paint(
   camera: Camera,
   size: Size,
   blocked: Rect[],
+  lines: XY[][] = [],
 ) {
   const { width, height } = size
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -250,7 +312,13 @@ export function paint(
     ctx.drawImage(relief, ...rectangle(terrainBox))
     ctx.globalAlpha = 1
   }
-  if (level > 6) fill(base.urban, urban)
+  if (level > 6) {
+    ctx.save()
+    if (metro?.land) ctx.clip(metro.land)
+    else if (base.land) ctx.clip(base.land)
+    fill(base.urban, urban)
+    ctx.restore()
+  }
   fill(base.lakes, '#c5e1f3')
   line(base.rivers, '#bcdaed', level > 8 ? 1.7 : 0.9)
   line(base.regions, '#96a7b266', 0.8, [2, 3])
@@ -278,5 +346,5 @@ export function paint(
     line(metro.express, '#f9fbfe', 3.9 * ratio)
   }
   ctx.restore()
-  text(ctx, atlas, camera, size, blocked)
+  text(ctx, atlas, camera, size, blocked, lines)
 }

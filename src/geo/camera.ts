@@ -23,10 +23,10 @@ export function fit(points: XY[], size: Size): Camera {
     return fit([project({ lat: 43.6, lng: -8.7 }), project({ lat: 36.3, lng: 3.2 })], size)
   }
   const compact = width < 500 || height < 300
-  const side = compact ? 27 : 55
-  const top = compact ? 29 : 43
-  const bottom = compact ? 32 : 46
-  const controls = compact ? 32 : 35
+  const side = compact ? 30 : 56
+  const top = compact ? 32 : 47
+  const bottom = compact ? 34 : 50
+  const controls = compact ? 48 : 34
   const bounds = boundingBox(points)
   const scale = Math.min(
     Math.max(60, width - side * 2 - controls) / Math.max(0.00001, bounds.right - bounds.left),

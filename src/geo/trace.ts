@@ -28,7 +28,7 @@ export function trace(stops: MapStop[], fine: boolean): Trace {
 
 export function vehicle(trace: Trace, route: MapRoute, fraction: number) {
   if (trace.traced) return locate(trace.points, trace.distance, fraction)
-  const done = route.stops.filter(s => s.done).length
+  const done = route.stops.filter((s) => s.done).length
   const index = Math.max(0, done - 1)
   return { point: trace.points[index] ?? trace.points[0], index, angle: 0 }
 }
@@ -38,7 +38,11 @@ export function path(points: XY[], camera: Camera, size: Size) {
   let d = ''
   for (const [i, point] of points.entries()) {
     const next = screen(point, camera, size)
-    if (i !== points.length - 1 && prev && Math.abs(next.x - prev.x) + Math.abs(next.y - prev.y) < 1.15) {
+    if (
+      i !== points.length - 1 &&
+      prev &&
+      Math.abs(next.x - prev.x) + Math.abs(next.y - prev.y) < 1.15
+    ) {
       continue
     }
     prev = next
@@ -49,7 +53,7 @@ export function path(points: XY[], camera: Camera, size: Size) {
 
 export function tracesKey(routes: MapRoute[]) {
   // La simulación actualiza las ETA con frecuencia. La geometría solo depende de las paradas.
-  return JSON.stringify(routes.map(r => [r.id, ...r.stops.map(s => [s.lat, s.lng])]))
+  return JSON.stringify(routes.map((r) => [r.id, ...r.stops.map((s) => [s.lat, s.lng])]))
 }
 
 export function progress(route: MapRoute) {
@@ -69,7 +73,7 @@ export type Cluster = XY & { pins: Pin[] }
 export function cluster(pins: Pin[], radius: number): Cluster[] {
   const groups: Cluster[] = []
   for (const pin of pins) {
-    const group = groups.find(p => Math.hypot(pin.x - p.x, pin.y - p.y) < radius)
+    const group = groups.find((p) => Math.hypot(pin.x - p.x, pin.y - p.y) < radius)
     if (group) group.pins.push(pin)
     else groups.push({ x: pin.x, y: pin.y, pins: [pin] })
   }
