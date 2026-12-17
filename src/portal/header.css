@@ -1,0 +1,220 @@
+.pt-header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.pt-header > div {
+  max-width: 1512px;
+  min-height: 67px;
+  padding-inline: max(4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.pt-header button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.pt-logo {
+  flex-shrink: 0;
+}
+.pt-account {
+  border-radius: 8px;
+  min-width: 0;
+  justify-content: flex-end;
+  gap: 9px;
+  font-weight: 610;
+  letter-spacing: -0.02em;
+  font-size: 13px;
+}
+.pt-account:hover {
+  color: var(--brand-deep);
+}
+.pt-account > span:nth-child(2) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+.pt-account > svg {
+  flex: none;
+  color: var(--subtle);
+}
+.pt-account .tr-avatar {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
+.pt-nav {
+  align-self: stretch;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(8px, 2.1vw, 38px);
+}
+.pt-nav button {
+  position: relative;
+  gap: 8px;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 530;
+  letter-spacing: -0.015em;
+  color: var(--subtle);
+  padding: 0 2px;
+}
+.pt-nav button[aria-current],
+.pt-nav button:hover {
+  color: var(--brand-deep);
+}
+.pt-nav button[aria-current] {
+  font-weight: 640;
+}
+.pt-nav button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--brand);
+}
+.pt-nav strong {
+  display: inline-grid;
+  place-items: center;
+  background: var(--brand);
+  color: white;
+  font-size: 11px;
+  border-radius: 11px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+}
+.pt-profile {
+  padding-block: 3px;
+}
+.pt-profile > .tr-row {
+  min-height: 54px;
+  padding-inline: 8px;
+}
+.pt-profile > .tr-row > svg:first-child {
+  margin: 0 8px;
+  color: var(--brand);
+}
+.pt-profile .tr-row-label > span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.solo-sheet:has(> .pt-header) {
+  max-width: none;
+  padding: 0;
+}
+.solo-sheet:has(> .pt-header) > :not(.pt-header) {
+  max-width: 1300px;
+  padding: var(--app-pad);
+  margin-inline: auto;
+}
+@media (min-width: 1513px) {
+  .pt-header > div {
+    padding-inline: 60px;
+  }
+}
+@media (max-width: 1040px) {
+  .pt-header > div {
+    padding-inline: 3vw;
+  }
+  .pt-nav {
+    gap: 16px;
+  }
+  .pt-nav button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .pt-account > span:nth-child(2) {
+    max-width: 124px;
+  }
+}
+@media (max-width: 900px) {
+  .pt-account > span:nth-child(2) {
+    display: none;
+  }
+  .pt-nav {
+    gap: 11px;
+  }
+  .pt-nav button > svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  body:has(.pt-header) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .pt-header > div {
+    min-height: 58px;
+    padding-inline: max(17px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .pt-account > span:nth-child(2) {
+    display: block;
+    font-size: 12px;
+    max-width: 31vw;
+  }
+  .pt-account {
+    gap: 7px;
+  }
+  .pt-header .tr-brand {
+    font-size: 23px;
+  }
+  .pt-header .tr-brand svg {
+    width: 27px;
+  }
+  .pt-nav {
+    position: fixed;
+    z-index: 35;
+    inset: auto 0 0;
+    background: white;
+    border-top: 1px solid var(--line);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    gap: 0;
+    box-shadow: 0 -4px 12px #172a4505;
+  }
+  .pt-nav button {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 64px;
+    min-width: 0;
+    gap: 4px;
+    font-size: clamp(10.5px, 2.95vw, 12px);
+    padding: 7px 0;
+  }
+  .pt-nav button[aria-current]::after {
+    inset: -1px 18% auto;
+    border-radius: 0 0 3px 3px;
+  }
+  .pt-nav button > svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+  }
+  .pt-nav strong {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+    border: 2px solid white;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 3px;
+    font-size: 10px;
+  }
+  .solo-sheet:has(> .pt-header) > :not(.pt-header) {
+    padding: 16px;
+  }
+}
+@media print {
+  body:has(.pt-header) {
+    padding-bottom: 0;
+  }
+  .solo-sheet:has(> .pt-header) > :not(.pt-header) {
+    padding: 0;
+  }
+}
