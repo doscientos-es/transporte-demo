@@ -300,13 +300,13 @@ export function Tabs<T extends string>({
   label?: string
 }) {
   return (
-    <div role="group" aria-label={label} className="tr-tabs">
+    <fieldset aria-label={label} className="tr-tabs">
       {items.map(([id, text]) => (
         <button type="button" key={id} onClick={() => onChange(id)} aria-pressed={id === active}>
           {text}
         </button>
       ))}
-    </div>
+    </fieldset>
   )
 }
 export function Notice({
