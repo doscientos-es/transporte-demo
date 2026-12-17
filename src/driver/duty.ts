@@ -1,4 +1,5 @@
 import { event, place, time } from '@/core/format'
+import { etaOf, unfinished, windowOf } from '@/core/planning'
 import type { Route, Shift, State, Stop, Vehicle } from '@/core/model'
 
 export const inspectionItems = [
@@ -15,7 +16,7 @@ export function duration(minutes: number) {
   return [hours && hours + ' h', (rest || !hours) && rest + ' min'].filter(Boolean).join(' ')
 }
 
-export const pending = (stop: Stop) => stop.completedAt == null && !stop.outcome
+export const pending = unfinished
 
 export function routesForDriver(s: State, driverId: string) {
   return s.routes
@@ -45,8 +46,8 @@ export function stopData(s: State, route: Route, stop: Stop) {
   const order = s.orders.find((o) => o.id === stop.orderId)
   if (!order) throw new Error('Falta el envío de esta parada.')
   const address = place(order, stop)
-  const window = stop.kind === 'pickup' ? order.pickup : order.delivery
-  const eta = stop.arrivedAt ?? stop.eta + route.delay
+  const window = windowOf(order, stop)
+  const eta = stop.completedAt == null ? etaOf(s, route, stop) : (stop.arrivedAt ?? stop.completedAt)
   return { order, address, window, eta }
 }
 
@@ -156,7 +157,7 @@ export function markDockReady(
   const { order } = stopData(s, route, stop)
   s.now = stop.arrivedAt + minutes
   stop.readyAt = s.now
-  order.events.unshift(
+  order.events.push(
     event(
       s,
       'Muelle disponible · ' + duration(minutes) + ' de espera',

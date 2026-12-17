@@ -1,4 +1,5 @@
 import type { Point } from './places'
+import { roadKm, roadPath } from './roads'
 
 const rad = Math.PI / 180
 
@@ -10,8 +11,10 @@ export function airKm(a: Point, b: Point) {
   return 12742 * Math.asin(Math.sqrt(Math.min(1, angle)))
 }
 
-/** Aproximación por ámbito para coordenadas fuera del catálogo. */
+/** Distancia de carretera o, fuera del catálogo, aproximación por ámbito. */
 export function km(a: Point, b: Point) {
+  const known = roadKm(a, b)
+  if (known !== undefined) return known
   const distance = airKm(a, b)
   const detour = distance < 15 ? 1.38 : distance < 85 ? 1.26 : 1.21
   return Math.round(distance * detour * 10) / 10
@@ -41,6 +44,15 @@ export function cumulativeKm(points: Point[]) {
     if (index > 0) distance += airKm(points[index - 1], point)
     return distance
   })
+}
+
+/** Posición estimada entre dos centros para localizar un relevo cercano. */
+export function positionAt(a: Point, b: Point, progress: number): Point {
+  if (progress <= 0) return { lat: a.lat, lng: a.lng }
+  if (progress >= 1) return { lat: b.lat, lng: b.lng }
+  const line = roadPath(a, b) ?? [a, b]
+  const { point } = locate(line.map(project), cumulativeKm(line), progress)
+  return unproject(point.x, point.y)
 }
 
 /** El progreso se mide por distancia, no por el número de vértices de una curva. */
