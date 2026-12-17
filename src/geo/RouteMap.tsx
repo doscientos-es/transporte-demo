@@ -187,6 +187,7 @@ function Surface({
   onSelect,
   onStop,
   compact,
+  allowReplay = true,
   full,
   toggle,
 }: RouteMapProps & { full: boolean; toggle: () => void }) {
@@ -226,7 +227,11 @@ function Surface({
   const focused = active && selectedStop != null ? active.stops[selectedStop] : undefined
   const small = !full && (compact || size.height < 255 || size.width < 430)
   const canPlay =
-    active && progress(active) > 0 && lines.get(active.id)?.traced && active.stops.length > 1
+    allowReplay &&
+    active &&
+    progress(active) > 0 &&
+    lines.get(active.id)?.traced &&
+    active.stops.length > 1
   const playback = replay && replay.id === active?.id && canPlay ? replay : undefined
   const wantDetail = camera.scale > 27500
   const note = useMemo(() => {

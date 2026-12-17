@@ -55,6 +55,32 @@ export function positionAt(a: Point, b: Point, progress: number): Point {
   return unproject(point.x, point.y)
 }
 
+/** Fracción de la carretera más próxima al relevo, sin insertar otra parada en la orden. */
+export function nearestProgress(a: Point, b: Point, target: Point) {
+  const line = roadPath(a, b) ?? [a, b]
+  const lengths = cumulativeKm(line)
+  const total = lengths.at(-1) ?? 0
+  if (!total) return 0
+  const point = project(target)
+  let start = project(line[0])
+  let closest = Infinity
+  let progress = 0
+  for (let i = 1; i < line.length; i++) {
+    const end = project(line[i])
+    const dx = end.x - start.x
+    const dy = end.y - start.y
+    const scalar = (point.x - start.x) * dx + (point.y - start.y) * dy
+    const ratio = Math.max(0, Math.min(1, scalar / (dx * dx + dy * dy || 1)))
+    const distance = Math.hypot(point.x - start.x - ratio * dx, point.y - start.y - ratio * dy)
+    if (distance < closest) {
+      closest = distance
+      progress = (lengths[i - 1] + (lengths[i] - lengths[i - 1]) * ratio) / total
+    }
+    start = end
+  }
+  return progress
+}
+
 /** El progreso se mide por distancia, no por el número de vértices de una curva. */
 export function locate(points: XY[], distances: number[], progress: number) {
   const total = distances.at(-1) ?? 0

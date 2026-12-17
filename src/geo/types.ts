@@ -31,5 +31,7 @@ export type RouteMapProps = {
   selectedStop?: number
   onStop?: (routeId: string, index: number) => void
   compact?: boolean
+  /** Desactivar cuando el destinatario solo debe consultar el estado actual. */
+  allowReplay?: boolean
   className?: string
 }

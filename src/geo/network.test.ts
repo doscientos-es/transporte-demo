@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { fit, screen, zoom } from './camera'
-import { airKm, km, positionAt, project } from './geometry'
+import { airKm, km, nearestProgress, positionAt, project } from './geometry'
 import { places, barcelonaRound } from './places'
 import { roadKm, roadPath } from './roads'
 import { trace, vehicle } from './trace'
@@ -34,6 +34,18 @@ describe('Red simplificada de transporte', () => {
     const montpellier = places.find((p) => p.city === 'Montpellier')!
     expect(km(barcelona, montpellier)).toBeGreaterThan(320)
     expect(km(barcelona, montpellier)).toBeLessThan(390)
+  })
+  it('sitúa el relevo sobre el eje del recorrido sin mover el vehículo hacia atrás', () => {
+    const [barcelona, madrid, zaragoza] = places
+    const progress = nearestProgress(barcelona, madrid, zaragoza)
+    expect(airKm(positionAt(barcelona, madrid, progress), zaragoza)).toBeLessThan(14)
+    expect(progress).toBeGreaterThan(0.43)
+    expect(progress).toBeLessThan(0.57)
+    for (const fraction of [0, 0.13, 0.42, 0.69, 1]) {
+      const position = positionAt(barcelona, madrid, fraction)
+      expect(nearestProgress(barcelona, madrid, position)).toBeCloseTo(fraction, 5)
+    }
+    expect(nearestProgress(madrid, madrid, zaragoza)).toBe(0)
   })
   it('no inventa enlaces rectos fuera de la red y respeta las cargas repetidas', () => {
     const hub = { ...places[0], label: 'Plataforma' }
