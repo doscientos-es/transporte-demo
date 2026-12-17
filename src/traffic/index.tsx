@@ -23,6 +23,7 @@ import { Assignment, SelectOrders, type Editor } from './Assign'
 import { Board, Timeline, Week, weekOf } from './Calendar'
 import { Pending, Returns } from './Opportunities'
 import { OperationsMap, pendingIssue, RouteTable, searchText } from './routeView'
+import { RouteDetail } from './RouteDetail'
 import './traffic.css'
 
 const modes = ['mapa', 'tabla', 'calendario', 'linea', 'tablero', 'pendientes', 'retornos']
@@ -343,5 +344,6 @@ function Planner() {
   )
 }
 export function TrafficPage() {
-  return <Planner />
+  const { path } = useApp()
+  return path.startsWith('/rutas/') ? <RouteDetail /> : <Planner />
 }
