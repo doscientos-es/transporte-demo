@@ -6,9 +6,12 @@ import type { State } from '@/core/model'
 import { catalog } from './catalog'
 import { activeShift, cityRound, equipment, expense, history, itinerary, makeOrder } from './history'
 
+export const proposalText =
+  'De Barcelona a Madrid hoy. Recogida 11:00–12:30 y entrega 20:30–22:00. Mercancía: Mobiliario en kit. 18 palés, 72 bultos, 9.600 kg, 36 m³. Necesitamos tráiler.'
+
 function inbox(s: State) {
   const messages = [
-    'De Barcelona a Madrid hoy. Recogida 11:00–12:30 y entrega 20:30–22:00. Mercancía: Mobiliario en kit. 18 palés, 72 bultos, 9.600 kg, 36 m³. Necesitamos tráiler.',
+    proposalText,
     'Desde Valencia hasta Alicante mañana. 24 bultos, 2 palés, 300 kg, 3 m³. Mercancía: Muestras de cerámica. Cargar 09:00–10:00 y descargar 13:15–15:00.',
     'De Zaragoza a Bilbao mañana, 14 bultos, 5 palés y 1.700 kg. Mercancía: Recambios de maquinaria. Consultar volumen y cita de muelle.',
     'De Tarragona hacia Girona hoy. 13:00–14:00, entrega 17:30–19:00. Mercancía: Perfilería de aluminio. 12 palés, 36 bultos, 4200 kg, 20 m³.',
@@ -77,6 +80,7 @@ export function seed(today = madridDay(), scenario = 0): State {
   }
   const tomorrow = addDays(today, 1)
   inbox(s)
+  if (scenario === 1) s.orders = s.orders.filter((o) => o.id !== 'TR-2801')
   function run(
     ref: number,
     num: number,
