@@ -17,7 +17,12 @@ import type { Role, Session, State } from '@/core/model'
 import { documentAllowed } from '@/finance/library'
 
 export const profiles: Record<Role, { name: string; label: string; home: string; hint: string }> = {
-  director: { name: 'Marta Puig', label: 'Dirección', home: '/', hint: 'Operaciones y resultados' },
+  director: {
+    name: 'Marta Puig',
+    label: 'Dirección',
+    home: '/inicio',
+    hint: 'Operaciones y resultados',
+  },
   traffic: {
     name: 'Dani Montes',
     label: 'Jefe de tráfico',
@@ -56,7 +61,7 @@ const everyone: Role[] = ['admin', 'traffic', 'director']
 const money: Role[] = ['admin', 'director']
 const desk: Role[] = ['traffic', 'director']
 export const navigation = [
-  { id: 'inicio', label: 'Inicio', href: '/', icon: LayoutDashboard, group: '', roles: everyone },
+  { id: 'inicio', label: 'Inicio', href: '/inicio', icon: LayoutDashboard, group: '', roles: everyone },
   { id: 'bandeja', label: 'Solicitudes', href: '/bandeja', icon: Inbox, group: '', roles: money },
   { id: 'trafico', label: 'Tráfico', href: '/trafico', icon: RouteIcon, group: '', roles: desk },
   {
@@ -160,6 +165,7 @@ export function allowed(s: State, session: Session, path: string) {
 }
 const partOfDriver = (path: string) => path === '/conductor' || path.startsWith('/conductor/')
 export function initialSession(s: State, path: string): Session | null {
+  if (path === '/') return null
   let saved: Session | null = null
   try {
     saved = JSON.parse(sessionStorage.getItem('tramo.profile') ?? 'null')
@@ -168,7 +174,6 @@ export function initialSession(s: State, path: string): Session | null {
   }
   if (saved && Object.hasOwn(profiles, saved.role))
     return asProfile(s, saved.role, saved.driverId ?? saved.clientId)
-  if (path === '/') return null
   return asProfile(
     s,
     partOfDriver(path)

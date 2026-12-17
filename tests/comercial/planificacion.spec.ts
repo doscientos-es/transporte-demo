@@ -139,3 +139,19 @@ test('La semana y la agenda muestran las horas y abren la ruta tocada en móvil'
     await p.close()
   }
 })
+
+test('Volver a la dirección pública permite elegir otro perfil sin perder la actividad', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Conductor de camión/ }).click()
+  await expect(page.getByRole('heading', { name: 'Mi jornada' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Elige tu perfil' })).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: /Dirección.*Marta Puig/ }).click()
+  await expect(page).toHaveURL(/\/inicio$/)
+  await expect(page.getByRole('heading', { name: 'Centro de operaciones' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Centro de operaciones' })).toBeVisible()
+})

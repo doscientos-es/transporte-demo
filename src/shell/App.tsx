@@ -32,7 +32,8 @@ export function App({ workspace }: { workspace: Workspace }) {
       }
     }
   }, [user, path])
-  const [choosing, choose] = useState(!user)
+  const [choosingProfile, choose] = useState(false)
+  const choosing = choosingProfile || path === '/'
   const [generation, refresh] = useState(0)
   const [search, showSearch] = useState(false)
   const [control, showControl] = useState(false)
@@ -202,7 +203,7 @@ export function App({ workspace }: { workspace: Workspace }) {
   return (
     <AppContext.Provider value={context}>
       {choosing ? (
-        <Profiles onClose={user ? () => choose(false) : undefined} />
+        <Profiles onClose={user && path !== '/' ? () => choose(false) : undefined} />
       ) : isOffice(session.role) && !publicView ? (
         <Frame search={() => showSearch(true)} playing={playing}>
           {content}

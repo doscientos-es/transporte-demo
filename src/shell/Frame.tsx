@@ -87,7 +87,12 @@ export function Frame({
         className="office"
         groups={groups}
         brand={
-          <button type="button" className="tr-home" aria-label="Tramo · Inicio" onClick={() => go('/')}>
+          <button
+            type="button"
+            className="tr-home"
+            aria-label="Tramo · Inicio"
+            onClick={() => go('/inicio')}
+          >
             <Brand />
           </button>
         }

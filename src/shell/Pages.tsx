@@ -42,7 +42,7 @@ export function Pages() {
   return (
     <Empty
       title="No se encuentra la página"
-      action={<Button onClick={() => go('/')}>Volver al inicio</Button>}
+      action={<Button onClick={() => go('/inicio')}>Volver al inicio</Button>}
     />
   )
 }
