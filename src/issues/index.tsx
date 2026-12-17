@@ -455,7 +455,7 @@ function CaseDetail({ issue: i }: { issue: Incident }) {
             <Row
               title={o.destination.name}
               info={o.destination.street + ' · ' + o.destination.city}
-              end={live && r ? time(live.eta + r.delay : undefined}
+              end={live && r ? time(live.eta + r.delay) : undefined}
             />
           </Panel>
         )}
