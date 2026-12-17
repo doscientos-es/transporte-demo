@@ -31,7 +31,7 @@ import { canSeeInvoice, manager } from './library'
 import { buildPaper } from './paper'
 
 export function InvoiceTag({ invoice }: { invoice: Invoice }) {
-  const { state: s } = useApp()
+  const { state: s, session } = useApp()
   const status = invoiceState(s, invoice)
   const tones: Record<keyof typeof invoiceStatuses, Tone> = {
     draft: 'neutral',
@@ -43,7 +43,18 @@ export function InvoiceTag({ invoice }: { invoice: Invoice }) {
     refund: 'amber',
     refunded: 'green',
   }
-  return <Status tone={tones[status]}>{invoiceStatuses[status]}</Status>
+  const customerLabels = {
+    ...invoiceStatuses,
+    paid: 'Pagada',
+    due: 'Pendiente de pago',
+    refund: 'Reembolso pendiente',
+    refunded: 'Reembolsada',
+  }
+  return (
+    <Status tone={tones[status]}>
+      {session.role === 'client' ? customerLabels[status] : invoiceStatuses[status]}
+    </Status>
+  )
 }
 
 export function PrepareInvoice({ orders, close }: { orders: Order[]; close: () => void }) {
@@ -251,7 +262,9 @@ export function InvoiceDetail({ id }: { id: string }) {
                     : outstanding > 0 && daysLate > 0
                       ? 'Vencida hace ' + daysLate + (daysLate === 1 ? ' día' : ' días')
                       : outstanding < 0
-                        ? 'Por devolver'
+                        ? office
+                          ? 'Por devolver'
+                          : 'Reembolso pendiente'
                         : credit
                           ? 'Importe abonado'
                           : invoice.paidAt

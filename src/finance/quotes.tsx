@@ -237,7 +237,10 @@ function SharedQuote({ o }: { o: Order }) {
   const office = manager(session)
   const accept = () => {
     if (
-      mutate((state) => acceptQuote(state, o.id), 'Presupuesto aceptado. Tráfico ya tiene la orden.')
+      mutate(
+        (state) => acceptQuote(state, o.id),
+        office ? 'Presupuesto aceptado. Tráfico ya tiene la orden.' : 'Transporte confirmado',
+      )
     ) {
       setConfirm(false)
       go(office ? '/expediciones/' + o.id : '/portal/' + o.id)

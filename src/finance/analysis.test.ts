@@ -13,22 +13,33 @@ import {
   tariffSimulation,
   timeline,
 } from './analysis'
-import { billingLists } from './billing-status'
+import { billingLists, groupedBy } from './billing-status'
 import { canBill, economics, invoiceNet } from './costs'
 import { financeFixture } from './fixture.test-utils'
 import { documents, documentAllowed } from './library'
 import { asProfile } from '@/shell/access'
 
 describe('Resultados de explotación', () => {
-  it('los borradores iniciales están listos para emitir y las listas por cliente no incluyen saldos ajenos', () => {
-    const s = seed('2026-12-17')
-    const drafts = s.invoices.filter((i) => i.status === 'draft')
-    expect(drafts.length).toBeGreaterThan(0)
-    for (const draft of drafts) expect(issueInvoice(s, draft.id)).toMatch(/^F-2026-/)
-    const lists = billingLists(s, 'CL-02')
-    for (const list of Object.values(lists))
-      expect(list.every((row) => row.clientId === 'CL-02')).toBe(true)
-  })
+  it.each(['2026-12-17', '2026-12-31', '2027-01-01', '2028-02-29'])(
+    'los borradores se agrupan por cliente y mes y se emiten en la serie del año de %s',
+    (date) => {
+      const s = seed(date)
+      const buckets = groupedBy(billingLists(s).pending)
+      expect(buckets.length).toBeGreaterThan(1)
+      for (const rows of buckets) {
+        expect(new Set(rows.map((o) => o.clientId)).size).toBe(1)
+        expect(new Set(rows.map((o) => (o.proofs.at(-1)?.date || o.date).slice(0, 7))).size).toBe(1)
+      }
+      const drafts = s.invoices.filter((i) => i.status === 'draft')
+      expect(drafts.length).toBeGreaterThan(0)
+      for (const draft of drafts)
+        expect(issueInvoice(s, draft.id).startsWith('F-' + date.slice(0, 4) + '-')).toBe(true)
+      expect(new Set(s.invoices.map((i) => i.id)).size).toBe(s.invoices.length)
+      const lists = billingLists(s, 'CL-02')
+      for (const list of Object.values(lists))
+        expect(list.every((row) => row.clientId === 'CL-02')).toBe(true)
+    },
+  )
   it('cuadra las series temporales y atribución al cliente aunque cambie el año', () => {
     const s = seed('2027-01-03', 5)
     const scope = period(s, new URLSearchParams('cliente=CL-02'))

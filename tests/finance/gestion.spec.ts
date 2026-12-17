@@ -92,6 +92,7 @@ test('añade la espera una vez, factura, cobra y abona la expedición completa',
 })
 
 test('agrupa las expediciones de la página en borradores por cliente y mes', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-01T10:00:00Z'))
   await page.goto('/facturacion?tab=pendientes')
   await page.getByRole('checkbox', { name: 'Seleccionar toda la página' }).check()
   await click(page, /Preparar \d+ facturas/)
