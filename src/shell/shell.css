@@ -79,9 +79,6 @@
   right: 16px;
   top: 16px;
 }
-.chooser-top > .tr-brand {
-  display: none;
-}
 .chooser h1 {
   font-size: 28px;
   letter-spacing: -0.043em;
@@ -525,6 +522,7 @@
     height: 1.1em;
   }
   .profile-art .freight-scene {
+    z-index: -2;
     top: calc(50% + env(safe-area-inset-top) * 0.5);
     left: 73%;
     width: min(62%, clamp(176px, 28svh, 258px));
@@ -534,7 +532,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(to right, #e6eeff 26%, transparent 55%);
+    background: linear-gradient(to right, #e6eeff 32%, transparent 54%);
     pointer-events: none;
   }
   .profile-preview {

@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
+  Map as MapIcon,
   ChevronRight,
   Plus,
   Truck,
@@ -113,6 +114,10 @@ export function Week({
                     {new Date(day + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short' })}
                   </span>
                   <b>{Number(day.slice(-2))}</b>
+                  <span className="day-open">
+                    <MapIcon size={16} />
+                    Ver día en el mapa
+                  </span>
                 </button>
                 {day >= s.today && (
                   <IconButton label={'Crear ruta el ' + dateLabel(day)} onClick={() => create(day)}>
